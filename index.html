@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>小人大戦 オンライン対戦版</title>
+<title>戦国大戦 オンライン対戦版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -93,15 +93,18 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 #resultBox h2{font-size:46px;margin:4px}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#331b05;color:#ffe45e;border:3px solid #ffe45e;border-radius:999px;padding:9px 26px;font-weight:800;font-size:18px;z-index:50;display:none;max-width:92vw;text-align:center}
 #rotate{position:fixed;inset:0;background:rgba(43,22,8,.94);color:#ffe45e;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;padding:30px}
-@media (orientation:portrait) and (max-width:820px){#rotate{display:flex}}
+@media (orientation:portrait) and (max-width:900px){
+ #rotate{display:none}
+ #app{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;
+  transform:rotate(90deg);transform-origin:top left}}
 @media (max-height:500px){#topbar{height:44px;flex-basis:44px}.logo{font-size:20px}.pill b{font-size:16px}.navbtn{font-size:14px;padding:4px 10px}.dcard .face{font-size:26px}.biggo{font-size:26px;padding:10px 30px}.backbtn{width:58px;height:58px;font-size:26px}}
 </style>
 </head>
 <body>
-<div id="rotate">スマホを横に回してね！<br><span style="font-size:52px">↻</span><br><span style="font-size:17px;color:#fff">小人大戦は横向き専用だよ</span></div>
+<div id="rotate">スマホを横に回してね！<br><span style="font-size:52px">↻</span><br><span style="font-size:17px;color:#fff">戦国大戦は横向き専用だよ</span></div>
 <div id="app">
  <div id="topbar">
-  <div class="logo">小人大戦</div>
+  <div class="logo">戦国大戦</div>
   <div class="pill">経験値 XP <b id="uiXp">0</b></div>
   <div class="pill">🪙 <b id="uiCoins">0</b></div>
   <div class="pill">🎟 <b id="uiTickets">0</b></div>
@@ -110,13 +113,13 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
   <button class="navbtn" onclick="show('home')">冒険</button>
   <button class="navbtn" onclick="show('legend')">レジェンド</button>
   <button class="navbtn" onclick="show('gacha')">ガチャ</button>
-  <button class="navbtn" onclick="show('zukan')">編成・図鑑</button>
+  <button class="navbtn" onclick="show('zukan')">編成・武将図鑑</button>
   <button class="navbtn" onclick="show('versus')">対戦</button>
   <button class="navbtn" id="bgmBtn" onclick="toggleBgm()">♪ ON</button>
  </div>
 
  <section id="scr-home" class="screen on">
-  <div style="padding:12px 16px 0"><h2 class="title" style="display:inline">編をえらぼう！</h2>
+  <div style="padding:12px 16px 0"><h2 class="title" style="display:inline">国をえらぼう！天下統一を目指せ！</h2>
   <span class="note">　データはこのスマホの中に保存されるよ（友達のスマホとは別々）</span></div>
   <div id="chapterRow"></div>
  </section>
@@ -138,7 +141,7 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
  </section>
 
  <section id="scr-gacha" class="screen"><div class="scroll">
-  <h2 class="title">小人ガチャ</h2>
+  <h2 class="title">武将ガチャ</h2>
   <div class="panel center">
    <p style="font-weight:800;font-size:19px;margin:4px">1回：チケット1枚（なければコイン100）／ 10連：チケット10枚（なければコイン900）<br>
    被ったら経験値＋たまに限界突破の実に変換！ レジェンド限定2種はガチャに出ないよ</p>
@@ -149,8 +152,8 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
  </div></section>
 
  <section id="scr-zukan" class="screen"><div class="scroll">
-  <h2 class="title">編成・小人図鑑 <span id="deckCount" style="font-size:20px"></span></h2>
-  <p class="note" style="margin-top:-6px">編成は最大6体。レベル上げは経験値XPを使う（通常上限Lv30、限界突破の実で上限が上がって最大Lv50）。レベルが上がると体も大きくなる！</p>
+  <h2 class="title">編成・武将図鑑 <span id="deckCount" style="font-size:20px"></span></h2>
+  <p class="note" style="margin-top:-6px">編成は最大6人。レベル上げは経験値XPを使う（通常上限Lv30、限界突破の実で上限が上がって最大Lv50）。レベルが上がると体も大きくなる！</p>
   <div id="zukanGrid" class="grid"></div>
  </div></section>
 
@@ -179,7 +182,7 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
  <section id="scr-battle" class="screen">
   <canvas id="cv"></canvas>
   <div id="battleHud">
-   <div class="pill">どんぐり <b id="bMoney">0</b>/<span id="bMoneyMax">0</span></div>
+   <div class="pill">兵糧 <b id="bMoney">0</b>/<span id="bMoneyMax">0</span></div>
    <div class="pill" id="bTitle">バトル</div>
    <div class="sp" style="flex:1"></div>
    <button class="navbtn" id="speedBtn" onclick="toggleSpeed()">倍速</button>
@@ -207,44 +210,46 @@ const ROLES={
  aoe:{label:"範囲攻撃",hp:1.1,atk:1.25,def:.1,range:64,speed:40,cd:4.2,face:"💥"},
  fast:{label:"高速",hp:.75,atk:.95,def:0,range:32,speed:96,cd:1.5,face:"💨"},
  crit:{label:"会心特化",hp:.85,atk:1.35,def:0,range:40,speed:58,cd:2.8,face:"🎯"},
- giant:{label:"巨大小人",hp:4.2,atk:2.4,def:.35,range:52,speed:24,cd:7.0,face:"👑"},
+ giant:{label:"巨大武将",hp:4.2,atk:2.4,def:.35,range:52,speed:24,cd:7.0,face:"👑"},
  balance:{label:"バランス",hp:1.15,atk:1.05,def:.15,range:36,speed:48,cd:2.4,face:"🍄"}
 };
-/* [名前, 役割, 属性, ★, 出撃コスト] 全36種（最後の2種はレジェンド限定） */
+/* [名前, 役割, 属性, ★, 出撃コスト, 兜の前立て] 全36人（最後の2人はレジェンド限定） */
 const RAW=[
-["どんぐり小人","balance","森",1,60],["ひのこ小人","atk","炎",1,70],["しずく弓小人","bow","水",1,90],["岩盾小人","tank","森",1,110],
-["風っ子小人","fast","雷",2,80],["ホタル小人","heal","光",2,120],["きのこ爆弾小人","aoe","森",2,150],["影踏み小人","crit","闇",2,130],
-["たけのこ槍小人","atk","森",2,110],["雪うさぎ小人","fast","水",2,100],
-["溶岩こぶし小人","atk","炎",3,180],["鉄壁かぶと小人","tank","雷",3,240],["月弓小人","bow","闇",3,210],["泉の巫女小人","heal","水",3,230],
-["雷太鼓小人","aoe","雷",3,260],["疾風忍び小人","crit","森",3,220],["桜吹雪小人","aoe","光",3,250],["深海もぐら小人","tank","水",3,260],
-["炎の鍛冶小人","atk","炎",3,200],["星屑占い小人","bow","光",3,230],
-["竜巻ライダー小人","fast","雷",4,300],["黒曜石の盾小人","tank","闇",4,420],["太陽弓の射手","bow","光",4,380],["大樹の長老小人","heal","森",4,400],
-["火山の大砲小人","aoe","炎",4,460],["氷結の暗殺小人","crit","水",4,360],["雷神太鼓の主","aoe","雷",4,480],["夜叉面の剣士小人","atk","闇",4,390],
-["天翔ける天狗小人","fast","光",4,340],
-["巨人どんぐり大王","giant","森",5,800],["炎獄の巨大小人","giant","炎",5,950],["深淵の巨大小人","giant","闇",5,950],
-["雷霆の巨大小人","giant","雷",5,900],["聖光の巨大小人","giant","光",5,1000],
-["森の賢者エルダ","heal","森",5,600],["星屑の女王ステラ","aoe","光",5,1100]
+["丹羽長秀","balance","森",1,60,"circle"],["滝川一益","atk","雷",1,70,"horns"],["堀秀政","bow","森",1,90,"leaf"],
+["高山右近","tank","光",1,110,"cross"],["風魔小太郎","fast","闇",1,80,"wave"],["竹中半兵衛","heal","森",1,120,"fan"],
+["雑賀孫一","aoe","炎",2,150,"sun"],["服部半蔵","crit","闇",2,130,"star"],["島津義弘","atk","炎",2,140,"cross"],
+["立花宗茂","fast","雷",2,130,"circle"],["柴田勝家","atk","炎",2,150,"horns"],["加藤清正","tank","森",2,190,"leaf"],
+["片倉小十郎","bow","水",2,160,"crescent"],["黒田官兵衛","heal","闇",2,180,"circle"],
+["石田三成","aoe","光",3,250,"fan"],["明智光秀","crit","闇",3,240,"star"],["毛利元就","heal","水",3,260,"wave"],
+["直江兼続","tank","光",3,300,"sun"],["福島正則","atk","炎",3,240,"horns"],["斎藤道三","bow","闇",3,230,"wave"],
+["前田慶次","fast","炎",3,260,"antler"],["北条氏康","tank","水",3,310,"wave"],["上杉景勝","bow","水",3,250,"crescent"],
+["豊臣秀長","heal","光",4,400,"gourd"],["真田昌幸","tank","森",4,440,"coin"],["今川義元","aoe","水",4,460,"fan"],
+["長宗我部元親","fast","森",4,380,"leaf"],["龍造寺隆信","atk","闇",4,420,"horns"],
+["徳川家康","tank","森",5,700,"leaf"],["武田信玄","giant","森",5,900,"horns"],["上杉謙信","giant","水",5,900,"sun"],
+["伊達政宗","crit","闇",5,650,"crescent"],["真田幸村","atk","炎",5,680,"antler"],["本多忠勝","giant","雷",5,950,"antler"],
+["織田信長","aoe","炎",5,1000,"sun"],["豊臣秀吉","fast","光",5,850,"gourd"]
 ];
-const CHARS=RAW.map((r,i)=>({id:"c"+i,name:r[0],role:r[1],attr:r[2],rarity:r[3],cost:r[4],legendOnly:i>=34,
+const CREST_SYM={crescent:"☾",horns:"♆",sun:"☀",cross:"✚",circle:"◎",leaf:"❦",wave:"〜",star:"★",fan:"扇",gourd:"瓢",antler:"🦌",coin:"六文"};
+const CHARS=RAW.map((r,i)=>({id:"c"+i,name:r[0],role:r[1],attr:r[2],rarity:r[3],cost:r[4],crest:r[5],legendOnly:i>=34,
  baseHp:Math.round((260+r[3]*170)*ROLES[r[1]].hp), baseAtk:Math.round((26+r[3]*17)*ROLES[r[1]].atk),
  size:(r[1]==="giant"?2.5:0.85+r[3]*0.13)}));
 const STARTERS=["c0","c1","c2","c3","c4","c5"];
 const CHAPTERS=[
-{name:"ニッポニア",icon:"🗾",places:["桜の小道","竹林の村","富士のふもと","江戸の城下"],foes:["アブラムシ","ダンゴムシ","カラス見習い"],boss:"大カラス天狗",kind:"bug",sky:"#aee2ff",ground:"#7ec850"},
-{name:"アメリトニア",icon:"🗽",places:["ハリウッド","大峡谷","ニューヨーク","自由の塔"],foes:["サボテン怪人","コヨーテ","映画スター怪人"],boss:"自由の巨像ゴーレム",kind:"beast",sky:"#ffd9a0",ground:"#d9b264"},
-{name:"ロストニア",icon:"❄️",places:["雪原の駅","凍った湖","赤い広場","極寒の要塞"],foes:["雪だるま兵","氷オオカミ","マトリョーシカ兵"],boss:"吹雪の女王",kind:"snow",sky:"#cfe8ff",ground:"#eef6ff"},
-{name:"ヨーレパニア",icon:"🏰",places:["石畳の街","古城の丘","大聖堂前","王宮の庭"],foes:["鎧騎士","ガーゴイル","魔法使い"],boss:"黒騎士団長",kind:"knight",sky:"#d9c8ff",ground:"#8fae6b"},
-{name:"未来編",icon:"🤖",places:["ネオン街","工場地帯","空中都市","中央コンピュータ"],foes:["掃除ロボ","警備ドローン","戦車ロボ"],boss:"超巨大AIロボ",kind:"robot",sky:"#9be7ff",ground:"#7d8aa0"},
-{name:"宇宙編",icon:"🪐",places:["月の基地","火星平原","小惑星帯","銀河の中心"],foes:["宇宙タコ","UFO乗り","隕石ゴーレム"],boss:"銀河皇帝ゼノン",kind:"alien",sky:"#1b1440",ground:"#5a4a8a"}
+{name:"九州編",icon:"🏯",places:["熊本城","柳川城","佐賀城","鶴丸城"],foes:["薩摩足軽","鉄砲隊","島津軍の槍隊"],boss:"島津義久",kind:"ashigaru",sky:"#aee2ff",ground:"#7ec850"},
+{name:"中国編",icon:"⛩️",places:["岡山城","広島城","松江城","姫路城"],foes:["毛利軍足軽","水軍の弓隊","山陽の槍隊"],boss:"毛利輝元",kind:"ashigaru",sky:"#ffd9a0",ground:"#a8b86b"},
+{name:"近畿編",icon:"🏰",places:["岐阜城","安土城","二条城","大坂城"],foes:["織田軍鉄砲隊","京の守備隊","大坂の浪人衆"],boss:"織田信長",kind:"ashigaru",sky:"#ffe3b3",ground:"#8fae6b"},
+{name:"中部編",icon:"🗻",places:["駿府城","躑躅ヶ崎館","上田城","松本城"],foes:["武田騎馬隊","真田の忍び","甲斐の槍隊"],boss:"武田信玄",kind:"ashigaru",sky:"#cfe8ff",ground:"#7d9b5a"},
+{name:"関東編",icon:"🌊",places:["川越城","水戸城","小田原城","江戸城"],foes:["北条軍足軽","関東の弓隊","江戸の旗本衆"],boss:"徳川家康",kind:"ashigaru",sky:"#b3e0ff",ground:"#6f9e57"},
+{name:"東北編",icon:"❄️",places:["盛岡城","会津若松城","米沢城","仙台城"],foes:["奥州の騎馬隊","雪国の槍隊","伊達軍鉄砲隊"],boss:"伊達政宗",kind:"ashigaru",sky:"#d9ecff",ground:"#9db98a"}
 ];
 const LEGEND=[
-{name:"眠れる森の試練",desc:"レジェンドストーリー第1話。敵は強いが、勝てば限界突破の実がもらえるぞ。属性の相性を考えて編成するのじゃ。",attr:"森"},
-{name:"炎獄の門",desc:"第2話。炎属性の敵が押し寄せる。水属性の小人を連れて行くのがおすすめじゃ。",attr:"炎"},
-{name:"賢者の樹海",desc:"第3話。クリアすれば限定キャラ「森の賢者エルダ」が仲間になる。回復役を守り抜くのじゃ。",attr:"光",rewardChar:"c34"},
-{name:"星屑の玉座",desc:"最終話。闇と光が渦巻く玉座。クリアすれば「星屑の女王ステラ」が仲間になる。渾身の一撃に祈るのじゃ！",attr:"闇",rewardChar:"c35"}
+{name:"桶狭間の戦い",desc:"レジェンドストーリー第1話。今川の大軍が押し寄せる。敵は強いが、勝てば限界突破の実がもらえるぞ。属性の相性を考えて編成するのじゃ。",attr:"水"},
+{name:"川中島の戦い",desc:"第2話。武田と上杉、両雄の激突じゃ。水属性と森属性の武将を連れて行くのがおすすめじゃ。",attr:"森"},
+{name:"関ヶ原の戦い",desc:"第3話。天下分け目の決戦。クリアすれば限定武将「織田信長」が仲間になる。回復役を守り抜くのじゃ。",attr:"炎",rewardChar:"c34"},
+{name:"大坂の陣",desc:"最終話。燃える大坂城。クリアすれば「豊臣秀吉」が仲間になる。渾身の一撃に祈るのじゃ！",attr:"光",rewardChar:"c35"}
 ];
 /* ============ 保存（即時保存） ============ */
-const SAVE_KEY="kobito-taisen-online-v1";
+const SAVE_KEY="sengoku-taisen-online-v1";
 let P=null;
 function defaultPlayer(){const owned={};STARTERS.forEach(id=>owned[id]={lv:1,cap:30});
  return{coins:400,tickets:5,xp:600,superItems:0,owned,cleared:{},deck:STARTERS.slice(),vsWins:0,cpuWins:0,gachaCount:0};}
@@ -255,7 +260,7 @@ function charById(id){return CHARS.find(c=>c.id===id);}
 function statsOf(id){const c=charById(id),o=P.owned[id]||{lv:1,cap:30};return unitStats(c,o.lv);}
 function unitStats(c,lv){const m=1+(lv-1)*0.12;return{id:c.id,name:c.name,role:c.role,attr:c.attr,rarity:c.rarity,cost:c.cost,lv,
  hp:Math.round(c.baseHp*m),atk:Math.round(c.baseAtk*m),def:ROLES[c.role].def,range:ROLES[c.role].range,
- speed:ROLES[c.role].speed,cd:ROLES[c.role].cd,size:c.size*(1+Math.min(lv,50)*0.008),face:ROLES[c.role].face};}
+ speed:ROLES[c.role].speed,cd:ROLES[c.role].cd,size:c.size*(1+Math.min(lv,50)*0.008),face:CREST_SYM[c.crest]||"⚔️",crest:c.crest};}
 function deckStats(){return P.deck.filter(id=>P.owned[id]).map(id=>statsOf(id));}
 /* ============ 画面共通 ============ */
 let toastTimer=null;
@@ -283,7 +288,7 @@ function renderChapters(){const row=document.getElementById("chapterRow");row.in
   const d=document.createElement("div");d.className="chcard"+(i===selChapter?" sel":"");
   d.innerHTML=`<div class="mapart">${ch.icon}</div><h3>${ch.name}</h3>
    <p>クリア ${cleared}/4　${"★".repeat(cleared)}${"☆".repeat(4-cleared)}</p>
-   <p>ボス：${ch.boss}</p><button class="go">この編へ！</button>`;
+   <p>敵大将：${ch.boss}</p><button class="go">この編へ！</button>`;
   d.onclick=()=>{selChapter=i;selStage=0;renderChapters();openMap();};row.appendChild(d);});
  const lg=document.createElement("div");lg.className="chcard legendcard";
  lg.innerHTML=`<div class="mapart" style="background:radial-gradient(circle at 50% 90%,#ff9800,#b71c1c 60%,#300500)">🔥</div>
@@ -298,7 +303,7 @@ function openMap(){show("map");const ch=CHAPTERS[selChapter],wrap=document.getEl
   b.className="plate"+(si===selStage?" sel":"")+(un?"":" lock");
   b.style.left=PLATE_POS[si][0]+"%";b.style.top=PLATE_POS[si][1]+"%";
   const mark=P.cleared[stageKey(selChapter,si)]?`<span class="mark clear">CLEAR!</span>`:(un?`<span class="mark">NEW!</span>`:"🔒");
-  b.innerHTML=`${mark}${si===3?"👹 ":""}${place}<small>統率力 -${20+selChapter*8+si*4}</small>`;
+  b.innerHTML=`${mark}${si===3?"🏯 ":""}${place}<small>統率力 -${20+selChapter*8+si*4}</small>`;
   b.onclick=()=>{if(!un){toast("前のステージをクリアすると開くよ");return;}selStage=si;openMap();};
   wrap.appendChild(b);});
  const pin=document.createElement("div");pin.className="pin";
@@ -337,7 +342,7 @@ function pullGacha(n){
  toast(n===10?"10連ガチャの結果だよ！":"ガチャの結果だよ！");}
 /* ============ 編成・図鑑 ============ */
 function renderZukan(){document.getElementById("deckCount").textContent=
- `（編成 ${P.deck.length}/6体・図鑑 ${Object.keys(P.owned).length}/36種）`;
+ `（編成 ${P.deck.length}/6体・武将図鑑 ${Object.keys(P.owned).length}/36人）`;
  const g=document.getElementById("zukanGrid");g.innerHTML="";
  CHARS.forEach(c=>{const o=P.owned[c.id];const d=document.createElement("div");d.className="ccard";
   if(!o){d.innerHTML=`<div class="face" style="filter:brightness(0);opacity:.35">${ROLES[c.role].face}</div>
@@ -351,8 +356,8 @@ function renderZukan(){document.getElementById("deckCount").textContent=
    ${o.lv>=o.cap&&o.cap<50?`<button onclick="limitBreak('${c.id}')" ${P.superItems<1?"disabled":""}>限界突破！(実1個)</button>`:""}`;}
   g.appendChild(d);});}
 function toggleDeck(id){const i=P.deck.indexOf(id);
- if(i>=0){if(P.deck.length<=1){toast("編成は最低1体必要だよ");return;}P.deck.splice(i,1);}
- else{if(P.deck.length>=6){toast("編成は最大6体だよ");return;}P.deck.push(id);}
+ if(i>=0){if(P.deck.length<=1){toast("編成は最低1人必要だよ");return;}P.deck.splice(i,1);}
+ else{if(P.deck.length>=6){toast("編成は最大6人だよ");return;}P.deck.push(id);}
  save();renderZukan();}
 function levelUp(id){const o=P.owned[id],cost=o.lv*60;
  if(o.lv>=o.cap){toast("上限だよ。限界突破の実で上限を上げよう");return;}
@@ -387,7 +392,7 @@ function startAdventure(){const ch=CHAPTERS[selChapter];
  startBattle({mode:"adv",title:ch.name+"「"+ch.places[selStage]+"」",deckA:deckStats(),chapter:ch,stage:selStage,
   enemyBaseHp:1700+selChapter*800+selStage*450});}
 function startLegend(){startBattle({mode:"legend",title:"レジェンド「"+LEGEND[selLegend].name+"」",
- deckA:deckStats(),chapter:CHAPTERS[5],stage:selLegend,legend:selLegend,enemyBaseHp:5200+selLegend*1600});}
+ deckA:deckStats(),chapter:CHAPTERS[2],stage:selLegend,legend:selLegend,enemyBaseHp:5200+selLegend*1600});}
 function startCpu(){const pool=CHARS.filter(c=>!c.legendOnly&&c.rarity<=3);
  const cpuDeck=[];for(let i=0;i<6;i++){const c=pool[Math.floor(Math.random()*pool.length)];
   cpuDeck.push(unitStats(c,1+Math.floor(Math.random()*6)));}
@@ -400,7 +405,7 @@ function buildCards(){const box=document.getElementById("cards");box.innerHTML="
    <div>Lv${st.lv} ${st.attr} <span class="cost">${st.cost}</span></div>`;
   b.onclick=()=>deploy(i);box.appendChild(b);});
  const w=document.createElement("button");w.className="dcard";w.id="walletBtn";
- w.innerHTML=`<div class="face">👛</div><div class="nm">お財布UP</div><div class="cost" id="walletCost"></div>`;
+ w.innerHTML=`<div class="face">🍙</div><div class="nm">兵糧庫UP</div><div class="cost" id="walletCost"></div>`;
  w.onclick=upgradeWallet;box.appendChild(w);updateCards();}
 function myMoney(){return B.mirror?(B.snapshot?B.snapshot.moneyB:0):B.money;}
 function myWallet(){return B.mirror?(B.snapshot?B.snapshot.walletB:1):B.wallet;}
@@ -437,13 +442,13 @@ function enemyStats(){const ch=B.chapter;let scale=1+B.stage*0.35+CHAPTERS.index
  return{id:"e"+Math.random(),name,role:"balance",attr,rarity:2,cost:0,lv:1,
   hp:Math.round(300*scale*(0.8+Math.random()*0.5)),atk:Math.round(29*scale),
   def:0.05,range:36,speed:34+Math.random()*22,cd:2.4,size:1+Math.random()*0.5,
-  face:"👾",kind:ch.kind,color:"#c5e1a5",isBoss:false};}
+  face:"⚔️",crest:"horns",kind:ch.kind,color:"#c5e1a5",isBoss:false};}
 function bossStats(){const ch=B.chapter;let scale=2.2+CHAPTERS.indexOf(ch)*0.7;
  if(B.mode==="legend")scale=4.5+B.legend*1.4;
- return{id:"boss",name:B.mode==="legend"?LEGEND[B.legend].name+"の主":ch.boss,role:"giant",
+ return{id:"boss",name:B.mode==="legend"?LEGEND[B.legend].name+"の大将":ch.boss,role:"giant",
   attr:["炎","水","雷","森","光","闇"][Math.floor(Math.random()*6)],rarity:5,cost:0,lv:1,
   hp:Math.round(2600*scale),atk:Math.round(95*scale),def:0.3,range:56,speed:20,cd:3.2,
-  size:2.7,face:"👹",kind:ch.kind,color:"#ef9a9a",isBoss:true};}
+  size:2.7,face:"☀",crest:"sun",kind:ch.kind,color:"#ef9a9a",isBoss:true};}
 function addText(x,y,txt,color,big){B.texts.push({x,y,txt,color:color||"#fff",big:!!big,life:big?1.6:0.9});}
 function damage(attacker,target){let mul=attrMul(attacker.attr,target.attr);
  const critRate=attacker.role==="crit"?0.16:0.03;let label=null;
@@ -473,7 +478,7 @@ function stepSim(dt){B.time+=dt;
   if(B.spawnTimer<=0){B.units.push(makeUnit(enemyStats(),1));
    B.spawnTimer=Math.max(1.2,3.9-B.stage*0.4-CHAPTERS.indexOf(B.chapter)*0.25-(B.mode==="legend"?0.9:0));}
   if(!B.bossSpawned&&(B.baseB<B.baseMaxB*0.55||B.time>55)){B.bossSpawned=true;
-   B.units.push(makeUnit(bossStats(),1));addText(WORLD_W/2,90,"ボス出現！！","#ff1744",true);}}
+   B.units.push(makeUnit(bossStats(),1));addText(WORLD_W/2,90,"敵大将 出陣！！","#ff1744",true);}}
  if(B.mode==="cpu"||B.mode==="onlineHost"){
   if(B.mode==="cpu"){B.cpuTimer-=dt;
    if(B.cpuTimer<=0){B.cpuTimer=1.2;
@@ -545,7 +550,7 @@ function showResult(won){document.getElementById("resultTitle").textContent=won?
 /* ============ 描画 ============ */
 function viewUnits(){if(B.mode==="onlineGuest"&&B.snapshot)return B.snapshot.units;
  return B.units.map(u=>({side:u.side,x:u.x,hp:u.hp,maxHp:u.maxHp,size:u.size,name:u.name,
-  role:u.role,attr:u.attr,face:u.face,kind:u.kind,hitFlash:u.hitFlash,isBoss:u.isBoss}));}
+  role:u.role,attr:u.attr,face:u.face,crest:u.crest,kind:u.kind,hitFlash:u.hitFlash,isBoss:u.isBoss}));}
 function draw(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  if(cv.width!==w*devicePixelRatio){cv.width=w*devicePixelRatio;cv.height=h*devicePixelRatio;}
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
@@ -558,8 +563,8 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  ctx.fillStyle=ch.ground;ctx.fillRect(0,groundY,w,h-groundY);
  ctx.fillStyle="rgba(0,0,0,.14)";ctx.fillRect(0,groundY,w,6);
  const sx=x=>{const vx=B.mirror?WORLD_W-x:x;return vx/WORLD_W*w;};
- drawBase(sx(B.mirror?WORLD_W-46:46),groundY,B.mirror?baseVal("B"):B.baseA,B.mirror?baseVal("Bmax"):B.baseMaxA,"#2e7d32","小人の切り株");
- drawBase(sx(B.mirror?46:WORLD_W-46),groundY,B.mirror?baseVal("A"):B.baseB,B.mirror?baseVal("Amax"):B.baseMaxB,"#b71c1c","敵の巣");
+ drawBase(sx(B.mirror?WORLD_W-46:46),groundY,B.mirror?baseVal("B"):B.baseA,B.mirror?baseVal("Bmax"):B.baseMaxA,"#2e7d32","自軍の城");
+ drawBase(sx(B.mirror?46:WORLD_W-46),groundY,B.mirror?baseVal("A"):B.baseB,B.mirror?baseVal("Amax"):B.baseMaxB,"#b71c1c","敵城");
  const units=viewUnits().slice().sort((a,b)=>a.size-b.size);
  units.forEach(u=>drawUnit(u,sx(u.x),groundY));
  const effects=B.mode==="onlineGuest"?(B.snapshot?B.snapshot.effects||[]:[]):B.effects;
@@ -592,62 +597,154 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   const tx=sx(t.x);ctx.strokeText(t.txt,tx,t.y);ctx.fillStyle=t.color;ctx.fillText(t.txt,tx,t.y);});}
 function baseVal(k){if(!B.snapshot)return 0;
  return{ A:B.snapshot.baseA,B:B.snapshot.baseB,Amax:B.snapshot.baseMaxA,Bmax:B.snapshot.baseMaxB}[k];}
-function drawBase(x,gy,hp,max,color,label){const bw=74,bh=118;
- ctx.fillStyle="#6d4c2f";ctx.fillRect(x-bw/2,gy-bh,bw,bh);
- ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-bw/2-12,gy-bh);ctx.lineTo(x,gy-bh-44);ctx.lineTo(x+bw/2+12,gy-bh);ctx.closePath();ctx.fill();
- ctx.fillStyle="#331b05";ctx.fillRect(x-15,gy-52,30,52);
- ctx.fillStyle="#ffe45e";ctx.beginPath();ctx.arc(x,gy-bh-8,9,0,7);ctx.fill();
- ctx.font='800 14px sans-serif';ctx.textAlign="center";ctx.fillStyle="#331b05";
- ctx.fillText(label,x,gy-bh-52);
- ctx.fillStyle="#fff";ctx.fillRect(x-46,gy-bh-70,92,13);
- ctx.fillStyle=color;ctx.fillRect(x-44,gy-bh-68,88*Math.max(0,hp)/max,9);
- ctx.strokeStyle="#331b05";ctx.strokeRect(x-46,gy-bh-70,92,13);}
+function drawBase(x,gy,hp,max,color,label){const bw=84,bh=104;
+ ctx.fillStyle="#757575";ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(x-bw/2-10,gy);ctx.lineTo(x-bw/2+8,gy-42);
+ ctx.lineTo(x+bw/2-8,gy-42);ctx.lineTo(x+bw/2+10,gy);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.5;
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x-bw/2-2+i*4,gy-12-i*12);
+  ctx.lineTo(x+bw/2+2-i*4,gy-12-i*12);ctx.stroke();}
+ ctx.fillStyle="#fff8e7";ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
+ ctx.fillRect(x-bw/2+6,gy-bh,bw-12,62);ctx.strokeRect(x-bw/2+6,gy-bh,bw-12,62);
+ ctx.fillRect(x-bw/2+16,gy-bh-34,bw-32,36);ctx.strokeRect(x-bw/2+16,gy-bh-34,bw-32,36);
+ ctx.fillStyle="#37474f";
+ [[bw+16,gy-bh],[bw-12,gy-bh-34]].forEach(function(rwry){const rw=rwry[0],ry=rwry[1];
+  ctx.beginPath();ctx.moveTo(x-rw/2,ry+4);ctx.quadraticCurveTo(x,ry-26,x+rw/2,ry+4);
+  ctx.lineTo(x+rw/2-10,ry+12);ctx.quadraticCurveTo(x,ry-12,x-rw/2+10,ry+12);
+  ctx.closePath();ctx.fill();ctx.stroke();});
+ ctx.fillStyle="#ffd600";ctx.beginPath();ctx.arc(x,gy-bh-52,7,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#331b05";ctx.lineWidth=3;ctx.beginPath();
+ ctx.moveTo(x+bw/2-4,gy-bh-6);ctx.lineTo(x+bw/2-4,gy-bh+40);ctx.stroke();
+ ctx.fillStyle=color;ctx.fillRect(x+bw/2-4,gy-bh-6,24,30);ctx.strokeRect(x+bw/2-4,gy-bh-6,24,30);
+ ctx.fillStyle="#4e342e";ctx.fillRect(x-13,gy-40,26,40);
+ ctx.fillStyle="#263238";ctx.fillRect(x-24,gy-bh+16,13,16);ctx.fillRect(x+11,gy-bh+16,13,16);
+ ctx.fillRect(x-7,gy-bh-24,14,15);
+ ctx.font='800 15px sans-serif';ctx.textAlign="center";
+ ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.strokeText(label,x,gy-bh-66);
+ ctx.fillStyle="#331b05";ctx.fillText(label,x,gy-bh-66);
+ ctx.fillStyle="#fff";ctx.fillRect(x-46,gy-bh-84,92,13);
+ ctx.fillStyle=color;ctx.fillRect(x-44,gy-bh-82,88*Math.max(0,hp)/max,9);
+ ctx.strokeStyle="#331b05";ctx.lineWidth=1.5;ctx.strokeRect(x-46,gy-bh-84,92,13);}
+function drawCrest(crest,x,y,r,color){ctx.save();ctx.translate(x,y);
+ ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineCap="round";
+ if(crest==="crescent"){ctx.lineWidth=r*0.42;ctx.beginPath();ctx.arc(0,0,r,Math.PI*0.32,Math.PI*1.68);ctx.stroke();}
+ else if(crest==="horns"){ctx.lineWidth=r*0.34;[-1,1].forEach(function(d){ctx.beginPath();
+   ctx.moveTo(d*r*0.25,r*0.7);ctx.quadraticCurveTo(d*r*1.15,r*0.1,d*r*0.95,-r*1.05);ctx.stroke();});}
+ else if(crest==="antler"){ctx.lineWidth=r*0.26;[-1,1].forEach(function(d){ctx.beginPath();
+   ctx.moveTo(d*r*0.2,r*0.75);ctx.lineTo(d*r*0.95,-r*0.95);
+   ctx.moveTo(d*r*0.55,-r*0.1);ctx.lineTo(d*r*1.2,-r*0.35);
+   ctx.moveTo(d*r*0.75,-r*0.5);ctx.lineTo(d*r*0.45,-r*1.05);ctx.stroke();});}
+ else if(crest==="sun"){ctx.beginPath();ctx.arc(0,0,r*0.72,0,7);ctx.fill();
+  ctx.lineWidth=r*0.24;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();
+   ctx.moveTo(Math.cos(a)*r*0.85,Math.sin(a)*r*0.85);
+   ctx.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2);ctx.stroke();}}
+ else if(crest==="cross"){ctx.fillRect(-r*0.22,-r,r*0.44,r*2);ctx.fillRect(-r*0.75,-r*0.35,r*1.5,r*0.42);}
+ else if(crest==="circle"){ctx.lineWidth=r*0.34;ctx.beginPath();ctx.arc(0,0,r*0.78,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,r*0.26,0,7);ctx.fill();}
+ else if(crest==="wave"){ctx.lineWidth=r*0.34;ctx.beginPath();
+  ctx.arc(-r*0.45,0,r*0.5,Math.PI,0);ctx.arc(r*0.45,0,r*0.5,Math.PI,0);ctx.stroke();}
+ else if(crest==="star"){ctx.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;
+   if(i)ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+  ctx.closePath();ctx.fill();}
+ else if(crest==="fan"){ctx.beginPath();ctx.moveTo(0,r*0.85);
+  ctx.arc(0,r*0.85,r*1.35,Math.PI*1.18,Math.PI*1.82);ctx.closePath();ctx.fill();}
+ else if(crest==="gourd"){ctx.beginPath();ctx.arc(0,-r*0.42,r*0.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(0,r*0.42,r*0.72,0,7);ctx.fill();}
+ else if(crest==="coin"){ctx.lineWidth=r*0.3;
+  [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45],[0,0]].forEach(function(dd){
+   ctx.beginPath();ctx.arc(dd[0]*r,dd[1]*r,r*0.34,0,7);ctx.stroke();});}
+ else{ctx.beginPath();ctx.ellipse(0,0,r*0.5,r,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(0,-r);ctx.lineTo(0,r);ctx.stroke();}
+ ctx.restore();}
 function drawUnit(u,x,gy){const s=u.size,r=21*s,dir=(B.mirror?u.side===1:u.side===0)?1:-1;
  const bob=Math.sin(performance.now()/160+x)*2;
+ const armor=u.hitFlash>0?"#ffffff":(ATTRS[u.attr]||"#43a047");
+ const sideColor=dir>0?"#1565c0":"#c62828";
  ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(x,gy+4,r*1.05,r*0.3,0,0,7);ctx.fill();
- const bodyY=gy-r*1.15+bob;
- ctx.fillStyle=u.hitFlash>0?"#ffffff":(u.kind&&u.kind!=="folk"?"#b0bec5":(dir>0?"#ffe0b2":"#ffcdd2"));
- ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
- if(u.kind==="robot"){ctx.fillRect(x-r,bodyY-r,r*2,r*2);ctx.strokeRect(x-r,bodyY-r,r*2,r*2);
-  ctx.fillStyle="#ff1744";ctx.beginPath();ctx.arc(x+dir*r*0.35,bodyY-r*0.25,r*0.16,0,7);ctx.fill();}
- else{ctx.beginPath();ctx.ellipse(x,bodyY,r,r*1.12,0,0,7);ctx.fill();ctx.stroke();
-  /* 顔 */
-  ctx.fillStyle="#331b05";
-  ctx.beginPath();ctx.arc(x+dir*r*0.34,bodyY-r*0.18,r*0.1,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(x-dir*r*0.05,bodyY-r*0.18,r*0.1,0,7);ctx.fill();
-  ctx.strokeStyle="#331b05";ctx.lineWidth=2;ctx.beginPath();
-  ctx.arc(x+dir*r*0.16,bodyY+r*0.22,r*0.24,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
-  ctx.fillStyle="rgba(255,110,140,.65)";
-  ctx.beginPath();ctx.arc(x-dir*r*0.42,bodyY+r*0.18,r*0.17,0,7);ctx.fill();
-  /* 帽子・装備 */
-  ctx.fillStyle=ATTRS[u.attr]||"#43a047";
-  ctx.beginPath();ctx.ellipse(x,bodyY-r*0.92,r*0.72,r*0.34,-0.25,0,7);ctx.fill();ctx.stroke();
-  if(u.role==="tank"){ctx.fillStyle="#90a4ae";ctx.strokeStyle="#37474f";ctx.lineWidth=3;
-   ctx.beginPath();ctx.ellipse(x+dir*r*1.05,bodyY,r*0.55,r*1.05,0,0,7);ctx.fill();ctx.stroke();
-   ctx.fillStyle="#ffe45e";ctx.beginPath();ctx.arc(x+dir*r*1.05,bodyY,r*0.2,0,7);ctx.fill();}
-  if(u.role==="bow"){ctx.strokeStyle="#6d4c2f";ctx.lineWidth=3.5;ctx.beginPath();
-   ctx.arc(x+dir*r*0.95,bodyY,r*0.75,-1.15,1.15,dir<0);ctx.stroke();}
-  if(u.role==="atk"||u.role==="crit"){ctx.strokeStyle="#eceff1";ctx.lineWidth=4;ctx.beginPath();
-   ctx.moveTo(x+dir*r*0.7,bodyY+r*0.3);ctx.lineTo(x+dir*r*1.55,bodyY-r*0.55);ctx.stroke();}
-  if(u.role==="heal"){ctx.fillStyle="#00c853";ctx.font=`800 ${r}px sans-serif`;
-   ctx.textAlign="center";ctx.fillText("+",x,bodyY-r*1.25);}
-  if(u.role==="giant"||u.isBoss){ctx.fillStyle="#ffd600";ctx.strokeStyle="#331b05";ctx.lineWidth=2;
-   ctx.beginPath();const cy=bodyY-r*1.28;
-   ctx.moveTo(x-r*0.55,cy);ctx.lineTo(x-r*0.55,cy-r*0.42);ctx.lineTo(x-r*0.2,cy-r*0.14);
-   ctx.lineTo(x,cy-r*0.5);ctx.lineTo(x+r*0.2,cy-r*0.14);ctx.lineTo(x+r*0.55,cy-r*0.42);
-   ctx.lineTo(x+r*0.55,cy);ctx.closePath();ctx.fill();ctx.stroke();}
-  if(u.kind==="alien"){ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;ctx.beginPath();
-   ctx.moveTo(x,bodyY-r);ctx.lineTo(x,bodyY-r*1.6);ctx.stroke();
-   ctx.fillStyle="#69f0ae";ctx.beginPath();ctx.arc(x,bodyY-r*1.68,r*0.18,0,7);ctx.fill();}}
+ /* 指物（背中の旗）：味方=青 / 敵=赤 */
+ ctx.strokeStyle="#4e342e";ctx.lineWidth=Math.max(2,r*0.1);ctx.beginPath();
+ ctx.moveTo(x-dir*r*0.72,gy-r*0.4);ctx.lineTo(x-dir*r*0.72,gy-r*2.9+bob);ctx.stroke();
+ ctx.fillStyle=u.hitFlash>0?"#fff":sideColor;
+ const flagX=dir>0?x-dir*r*0.72-r*0.62:x-dir*r*0.72;
+ ctx.fillRect(flagX,gy-r*2.9+bob,r*0.62,r*1.05);
+ ctx.strokeStyle="#331b05";ctx.lineWidth=1.5;ctx.strokeRect(flagX,gy-r*2.9+bob,r*0.62,r*1.05);
+ /* 脚 */
+ ctx.strokeStyle="#37474f";ctx.lineWidth=r*0.34;ctx.lineCap="round";
+ const step=Math.sin(performance.now()/130+x)*r*0.32;
+ ctx.beginPath();ctx.moveTo(x-r*0.3,gy-r*0.62);ctx.lineTo(x-r*0.3+step,gy-2);
+ ctx.moveTo(x+r*0.3,gy-r*0.62);ctx.lineTo(x+r*0.3-step,gy-2);ctx.stroke();
+ /* 鎧の胴 */
+ const bodyY=gy-r*1.05+bob;
+ ctx.fillStyle=armor;ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(x-r*0.95,gy-r*0.45+bob);ctx.lineTo(x-r*0.68,bodyY-r*0.55);
+ ctx.lineTo(x+r*0.68,bodyY-r*0.55);ctx.lineTo(x+r*0.95,gy-r*0.45+bob);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;
+ for(let i=0;i<3;i++){ctx.beginPath();
+  ctx.moveTo(x-r*(0.82-i*0.06),gy-r*(0.72+i*0.3)+bob);
+  ctx.lineTo(x+r*(0.82-i*0.06),gy-r*(0.72+i*0.3)+bob);ctx.stroke();}
+ ctx.fillStyle=armor;ctx.strokeStyle="#331b05";ctx.lineWidth=2;
+ [-1,1].forEach(function(d){ctx.beginPath();
+  ctx.ellipse(x+d*r*0.85,bodyY-r*0.28,r*0.34,r*0.5,d*0.3,0,7);ctx.fill();ctx.stroke();});
+ /* 大きな顔 */
+ const faceY=bodyY-r*1.18,fr=r*0.92;
+ ctx.fillStyle=u.hitFlash>0?"#ffffff":"#ffd9b3";ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(x,faceY,fr,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#331b05";ctx.lineCap="round";ctx.lineWidth=Math.max(2,r*0.13);
+ ctx.beginPath();
+ ctx.moveTo(x+dir*fr*0.08,faceY-fr*0.34);ctx.lineTo(x+dir*fr*0.52,faceY-fr*0.18);
+ ctx.moveTo(x-dir*fr*0.52,faceY-fr*0.18);ctx.lineTo(x-dir*fr*0.08,faceY-fr*0.34);ctx.stroke();
+ ctx.fillStyle="#331b05";
+ ctx.beginPath();ctx.arc(x+dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(x-dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
+ ctx.lineWidth=Math.max(2,r*0.11);ctx.beginPath();
+ ctx.moveTo(x-dir*fr*0.24,faceY+fr*0.48);ctx.lineTo(x+dir*fr*0.24,faceY+fr*0.48);ctx.stroke();
+ if((u.rarity||0)>=4||u.isBoss){ctx.lineWidth=r*0.16;ctx.beginPath();
+  ctx.moveTo(x-fr*0.42,faceY+fr*0.3);ctx.quadraticCurveTo(x,faceY+fr*0.52,x+fr*0.42,faceY+fr*0.3);ctx.stroke();}
+ ctx.fillStyle="rgba(255,110,140,.5)";
+ ctx.beginPath();ctx.arc(x-dir*fr*0.62,faceY+fr*0.3,fr*0.16,0,7);ctx.fill();
+ /* 兜：しころ＋鉢＋前立て */
+ ctx.fillStyle=u.hitFlash>0?"#fff":"#263238";ctx.strokeStyle="#10151a";ctx.lineWidth=2;
+ [-1,1].forEach(function(d){ctx.beginPath();
+  ctx.ellipse(x+d*fr*0.92,faceY+fr*0.28,fr*0.3,fr*0.62,d*0.25,0,7);ctx.fill();ctx.stroke();});
+ ctx.beginPath();ctx.arc(x,faceY-fr*0.18,fr*1.02,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(255,215,0,.75)";ctx.lineWidth=2;ctx.beginPath();
+ ctx.arc(x,faceY-fr*0.18,fr*0.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ drawCrest(u.crest||"horns",x,faceY-fr*1.42,fr*0.52,u.hitFlash>0?"#fff":"#ffd600");
+ /* 役割の武器 */
+ if(u.role==="tank"){ctx.fillStyle="#6d4c2f";ctx.strokeStyle="#331b05";ctx.lineWidth=3;
+  const sx2=x+dir*r*1.12;
+  ctx.fillRect(sx2-r*0.42,bodyY-r*1.05,r*0.84,r*1.9);
+  ctx.strokeRect(sx2-r*0.42,bodyY-r*1.05,r*0.84,r*1.9);
+  ctx.fillStyle="#ffd600";ctx.beginPath();ctx.arc(sx2,bodyY-r*0.1,r*0.24,0,7);ctx.fill();ctx.stroke();}
+ if(u.role==="bow"){ctx.strokeStyle="#6d4c2f";ctx.lineWidth=3.5;ctx.beginPath();
+  ctx.arc(x+dir*r*1.0,bodyY-r*0.3,r*0.85,-1.2,1.2,dir<0);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.moveTo(x+dir*r*1.0+dir*Math.cos(1.2)*r*0.85,bodyY-r*0.3-Math.sin(1.2)*r*0.85);
+  ctx.lineTo(x+dir*r*1.0+dir*Math.cos(1.2)*r*0.85,bodyY-r*0.3+Math.sin(1.2)*r*0.85);ctx.stroke();}
+ if(["atk","crit","giant","fast","balance"].includes(u.role)){
+  ctx.strokeStyle="#eceff1";ctx.lineWidth=Math.max(3,r*0.16);ctx.lineCap="round";ctx.beginPath();
+  ctx.moveTo(x+dir*r*0.72,bodyY+r*0.25);
+  ctx.lineTo(x+dir*r*(u.role==="giant"?1.9:1.6),bodyY-r*(u.role==="giant"?1.0:0.7));ctx.stroke();
+  ctx.strokeStyle="#4e342e";ctx.lineWidth=Math.max(2.5,r*0.12);ctx.beginPath();
+  ctx.moveTo(x+dir*r*0.5,bodyY+r*0.45);ctx.lineTo(x+dir*r*0.78,bodyY+r*0.18);ctx.stroke();}
+ if(u.role==="heal"){ctx.fillStyle="#00c853";ctx.font="800 "+(r*1.1)+"px sans-serif";
+  ctx.textAlign="center";ctx.fillText("+",x+dir*r*1.05,bodyY-r*0.7);}
+ if(u.role==="aoe"){ctx.fillStyle="#37474f";ctx.strokeStyle="#10151a";ctx.lineWidth=2;
+  ctx.save();ctx.translate(x+dir*r*0.95,bodyY+r*0.1);ctx.rotate(dir*-0.35);
+  ctx.fillRect(dir>0?0:-r*1.05,-r*0.24,r*1.05,r*0.48);
+  ctx.strokeRect(dir>0?0:-r*1.05,-r*0.24,r*1.05,r*0.48);ctx.restore();}
  /* HPバーと名前 */
- const bw=Math.max(42,r*2);
- ctx.fillStyle="#fff";ctx.fillRect(x-bw/2,bodyY-r*1.75,bw,7);
+ const bw=Math.max(46,r*2.1),topY=faceY-fr*2.15;
+ ctx.fillStyle="#fff";ctx.fillRect(x-bw/2,topY,bw,7);
  ctx.fillStyle=dir>0?"#00c853":"#e60012";
- ctx.fillRect(x-bw/2+1,bodyY-r*1.75+1,(bw-2)*Math.max(0,u.hp)/u.maxHp,5);
- ctx.strokeStyle="#331b05";ctx.lineWidth=1;ctx.strokeRect(x-bw/2,bodyY-r*1.75,bw,7);
- if(u.size>=1.6){ctx.font='800 13px sans-serif';ctx.textAlign="center";
-  ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.strokeText(u.name,x,bodyY-r*1.85);
-  ctx.fillStyle="#331b05";ctx.fillText(u.name,x,bodyY-r*1.85);}}
+ ctx.fillRect(x-bw/2+1,topY+1,(bw-2)*Math.max(0,u.hp)/u.maxHp,5);
+ ctx.strokeStyle="#331b05";ctx.lineWidth=1;ctx.strokeRect(x-bw/2,topY,bw,7);
+ if(u.size>=1.35||u.isBoss){ctx.font='800 13px sans-serif';ctx.textAlign="center";
+  ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.strokeText(u.name,x,topY-5);
+  ctx.fillStyle="#331b05";ctx.fillText(u.name,x,topY-5);}}
 /* ============ オンライン対戦（PeerJS / ホスト正本） ============ */
 let peer=null,netConn=null,lastSnapSent=0,netRole=null;
 function netStatus(msg){document.getElementById("netStatus").textContent=msg||"";}
@@ -666,7 +763,7 @@ function hostRoom(){if(!peerReady())return;cleanupPeer();netRole="host";
   `<p style="font-weight:800">部屋コード（友達に伝えてね）</p><div class="roomcode">${code}</div>
    <p style="font-weight:700">友達が入るのを待ってるよ…</p>`;
  netStatus("部屋を作ってるよ…");
- peer=new Peer("kobito-"+code);
+ peer=new Peer("sengoku-"+code);
  peer.on("open",()=>netStatus("部屋ができた！友達にコード "+code+" を伝えてね"));
  peer.on("error",err=>{netStatus("通信エラー："+err.type+"。もう一度「部屋を作る」を押してね。");});
  peer.on("connection",conn=>{netConn=conn;wireHostConn(conn);});}
@@ -694,7 +791,7 @@ function joinRoom(){if(!peerReady())return;cleanupPeer();netRole="guest";
  peer.on("error",err=>{netStatus(err.type==="peer-unavailable"
   ?"その部屋が見つからないよ。コードと、友達が部屋を作って待ってるか確認してね。"
   :"通信エラー："+err.type+"。もう一度試してね。");});
- peer.on("open",()=>{netConn=peer.connect("kobito-"+code,{reliable:true});
+ peer.on("open",()=>{netConn=peer.connect("sengoku-"+code,{reliable:true});
   netConn.on("open",()=>{netStatus("つながった！対戦開始を待ってるよ…");
    netConn.send({type:"hello",deck:deckStats()});});
   netConn.on("data",data=>{if(!data||!data.type)return;
@@ -714,7 +811,7 @@ function joinRoom(){if(!peerReady())return;cleanupPeer();netRole="guest";
 function sendSnapshotThrottled(now){if(now-lastSnapSent<100)return;lastSnapSent=now;sendSnapshot(false);}
 function sendSnapshot(force){if(!netConn||!netConn.open||!B)return;
  const snap={units:B.units.map(u=>({side:u.side,x:Math.round(u.x),hp:Math.round(u.hp),maxHp:u.maxHp,
-   size:u.size,name:u.name,role:u.role,attr:u.attr,face:u.face,kind:u.kind,hitFlash:u.hitFlash,isBoss:!!u.isBoss})),
+   size:u.size,name:u.name,role:u.role,attr:u.attr,face:u.face,crest:u.crest,kind:u.kind,hitFlash:u.hitFlash,isBoss:!!u.isBoss})),
   baseA:Math.round(B.baseA),baseB:Math.round(B.baseB),baseMaxA:B.baseMaxA,baseMaxB:B.baseMaxB,
   moneyB:Math.floor(B.moneyB),walletB:B.walletB,cdsB:B.cdsB,
   texts:B.texts,effects:B.effects.map(e=>({arrow:e.arrow,x:e.x,x1:e.x1,x2:e.x2,r:e.r,life:e.life,maxLife:e.maxLife})),result:B.result};
@@ -723,7 +820,7 @@ function sendSnapshot(force){if(!netConn||!netConn.open||!B)return;
 const bgmHome=new Audio("bgm-home.mp3"),bgmBattle=new Audio("bgm-battle.mp3");
 [bgmHome,bgmBattle].forEach(a=>{a.loop=true;a.volume=0.45;a.preload="auto";});
 let bgmMode="home",bgmOn=true;
-try{bgmOn=localStorage.getItem("kobito-bgm")!=="off";}catch(e){}
+try{bgmOn=localStorage.getItem("sengoku-bgm")!=="off";}catch(e){}
 function bgmBtnSync(){const b=document.getElementById("bgmBtn");
  if(b)b.textContent=bgmOn?"♪ ON":"♪ OFF";}
 function playBgm(){if(!bgmOn)return;
@@ -735,7 +832,7 @@ function setBgm(mode){if(bgmMode!==mode){bgmMode=mode;
   const cur=mode==="battle"?bgmBattle:bgmHome;cur.currentTime=0;}
  playBgm();}
 function toggleBgm(){bgmOn=!bgmOn;
- try{localStorage.setItem("kobito-bgm",bgmOn?"on":"off");}catch(e){}
+ try{localStorage.setItem("sengoku-bgm",bgmOn?"on":"off");}catch(e){}
  bgmBtnSync();
  if(bgmOn)playBgm();else{bgmHome.pause();bgmBattle.pause();}}
 document.addEventListener("pointerdown",()=>playBgm(),{passive:true});
