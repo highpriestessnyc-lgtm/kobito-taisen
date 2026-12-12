@@ -103,6 +103,16 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 .acctNote{font-weight:700;line-height:1.55;margin:6px 0}
 #acctMsg{font-weight:800;color:#b71c1c;min-height:26px;margin:6px 0}
 #syncStatus{font-weight:800;color:#2e7d32}
+#packRow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.packcard{flex:1 1 180px;max-width:260px;background:#fff8e1;border:3px solid #331b05;border-radius:16px;padding:14px 10px;text-align:center;font-weight:800;position:relative}
+.packcard .tk{font-size:30px}
+.packcard .pr{font-size:24px;color:#b71c1c;margin:4px 0}
+.packcard .otoku{position:absolute;top:-12px;right:-8px;background:#e60012;color:#fff;border:2px solid #fff;border-radius:8px;padding:1px 8px;font-size:14px;transform:rotate(6deg)}
+.packcard button{width:100%;padding:12px 6px;font-size:20px;margin:6px 0 0}
+.packcard button:disabled{opacity:.5}
+.shopNote{font-weight:700;line-height:1.55;text-align:left;margin:8px 4px}
+details.legalNote{text-align:left;font-weight:700;line-height:1.55;margin:8px 4px}
+details.legalNote summary{cursor:pointer;text-decoration:underline}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#331b05;color:#ffe45e;border:3px solid #ffe45e;border-radius:999px;padding:9px 26px;font-weight:800;font-size:18px;z-index:50;display:none;max-width:92vw;text-align:center}
 #rotate{pointer-events:none;position:fixed;inset:0;background:rgba(43,22,8,.94);color:#ffe45e;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;padding:30px}
 @media (orientation:portrait) and (max-width:900px) and (pointer:coarse){
@@ -162,6 +172,17 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
    <button class="bigbtn" onclick="pullGacha(10)">10連！</button>
    <div id="gachaResult" class="grid" style="margin-top:14px;text-align:left"></div>
   </div>
+  <h2 class="title" style="margin-top:18px">チケットショップ</h2>
+  <div class="panel center">
+   <div id="packRow"></div>
+   <p class="shopNote">支払い完了後、確認でき次第アカウントにチケットが付与されます。購入にはログインが必要です（付与先アカウントを特定するため）。<br>
+   未成年は保護者の同意を得て購入してください。</p>
+   <details class="legalNote"><summary>特商法・返金について</summary>
+    <p>販売価格は各パックに税込で表示しています。お支払いはクレジットカード等（Stripe決済）です。<br>
+    チケットはデジタルコンテンツのため、購入後の返金・キャンセルは原則できません。付与が確認できない場合は、購入時のメールアドレスを添えてお問い合わせください。<br>
+    （販売者情報・問い合わせ先は準備中）</p>
+   </details>
+  </div>
  </div></section>
 
  <section id="scr-zukan" class="screen"><div class="scroll">
@@ -217,6 +238,8 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 "use strict";
 /* ===== Supabase設定（親がプロジェクト作成後にここを差し替える） ===== */
 const SUPABASE_URL="https://mcvosoobetreptnnxbin.supabase.co", SUPABASE_ANON_KEY="sb_publishable_yDl3U7XCwTZ6JDdkzmtJzw_idJIqL16";
+/* ===== Stripeチケットパック（Payment Link URLを差し替える） ===== */
+const TICKET_PACKS=[{tickets:10,price:120,url:"https://buy.stripe.com/9B6dR9aNJgNO5co16X5Vu00"},{tickets:55,price:490,url:"https://buy.stripe.com/aFa00j1d9cxyeMYdTJ5Vu01"},{tickets:120,price:980,url:"https://buy.stripe.com/eVqdR99JF0OQ34gdTJ5Vu02"}];
 /* ============ データ ============ */
 const ATTRS={炎:"#e64a19",水:"#1e88e5",雷:"#f9a825",森:"#43a047",光:"#fb8c00",闇:"#5e35b1"};
 const BEATS={炎:"森",森:"雷",雷:"水",水:"炎"};
@@ -294,7 +317,7 @@ function show(name){setBgm(name==="battle"?"battle":"home");
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
  document.getElementById("scr-"+name).classList.add("on");
  if(name==="home")renderChapters(); if(name==="zukan")renderZukan(); if(name==="versus")renderVersus();
- if(name==="legend")renderLegend(); renderTop();}
+ if(name==="legend")renderLegend(); if(name==="gacha")renderShop(); renderTop();}
 function renderTop(){if(!P)return;
  uiXp.textContent=P.xp;uiCoins.textContent=P.coins;uiTickets.textContent=P.tickets;uiSuper.textContent=P.superItems;}
 const uiXp=document.getElementById("uiXp"),uiCoins=document.getElementById("uiCoins"),
@@ -306,19 +329,21 @@ function supabaseReady(){return SUPABASE_URL.indexOf("__")!==0&&SUPABASE_ANON_KE
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setSyncState(t){syncState=t;const el=document.getElementById("syncStatus");if(el)el.textContent=t;
  const b=document.getElementById("acctBtn");if(b)b.textContent=cloudUser?"👤✓":"👤アカウント";}
-function openAccount(){renderAccount();document.getElementById("accountBox").classList.add("on");}
+let acctTopNote="";
+function openAccount(note){acctTopNote=note||"";renderAccount();document.getElementById("accountBox").classList.add("on");}
 function closeAccount(){document.getElementById("accountBox").classList.remove("on");}
 function acctMsg(t){const el=document.getElementById("acctMsg");if(el)el.textContent=t;}
 function renderAccount(){const body=document.getElementById("accountBody");if(!body)return;
- if(!supabaseReady()){body.innerHTML=`<p class="acctNote">クラウド保存は準備中だよ。<br>今はこのスマホの中に保存されてるよ。</p>
+ const topNote=acctTopNote?`<p class="acctNote" style="color:#b71c1c">${escHtml(acctTopNote)}</p>`:"";
+ if(!supabaseReady()){body.innerHTML=topNote+`<p class="acctNote">クラウド保存は準備中だよ。<br>今はこのスマホの中に保存されてるよ。</p>
   <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>`;return;}
- if(cloudUser){body.innerHTML=`<p class="acctNote">ログイン中：<b>${escHtml(cloudUser.email||"")}</b></p>
+ if(cloudUser){body.innerHTML=topNote+`<p class="acctNote">ログイン中：<b>${escHtml(cloudUser.email||"")}</b></p>
   <p class="acctNote">☁️ クラウド保存中<br><span id="syncStatus">${escHtml(syncState)}</span></p>
   <p class="acctNote">スマホを替えても、同じメールでログインすれば続きから遊べるよ。</p>
   <button class="bigbtn acctBtn" onclick="acctSignOut()">ログアウト</button>
   <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>
   <p id="acctMsg"></p>`;return;}
- body.innerHTML=`<p class="acctNote">登録すると、育成データがクラウドに保存されて<br>スマホを替えても続きから遊べるよ。</p>
+ body.innerHTML=topNote+`<p class="acctNote">登録すると、育成データがクラウドに保存されて<br>スマホを替えても続きから遊べるよ。</p>
   <p class="acctNote">登録しなくても遊べるよ。その場合はこのスマホの中だけに保存されるよ。</p>
   <input class="acctInput" id="acctEmail" type="email" placeholder="メールアドレス" autocomplete="email">
   <input class="acctInput" id="acctPass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password">
@@ -326,6 +351,19 @@ function renderAccount(){const body=document.getElementById("accountBody");if(!b
   <button class="bigbtn acctBtn" onclick="acctSignUp()">新規登録</button>
   <p id="acctMsg"></p>
   <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>`;}
+/* ============ チケットショップ（Stripe Payment Links） ============ */
+function packReady(pack){return pack.url&&pack.url.indexOf("__")!==0;}
+function renderShop(){const row=document.getElementById("packRow");if(!row)return;
+ row.innerHTML=TICKET_PACKS.map((pack,i)=>`<div class="packcard">
+  ${i>0?'<span class="otoku">お得！</span>':""}
+  <div class="tk">🎟 ${pack.tickets}枚</div>
+  <div class="pr">¥${pack.price.toLocaleString()}<span style="font-size:15px"> 税込</span></div>
+  <button class="bigbtn" onclick="buyPack(${i})" ${packReady(pack)?"":"disabled"}>${packReady(pack)?"購入する":"準備中"}</button>
+ </div>`).join("");}
+function buyPack(i){const pack=TICKET_PACKS[i];if(!pack||!packReady(pack)){toast("チケットショップは準備中だよ");return;}
+ if(!cloudUser){openAccount("チケット購入にはログインが必要だよ");return;}
+ const sep=pack.url.indexOf("?")>=0?"&":"?";
+ window.open(pack.url+sep+"client_reference_id="+encodeURIComponent(cloudUser.id),"_blank");}
 function acctCreds(){const email=(document.getElementById("acctEmail").value||"").trim();
  const password=document.getElementById("acctPass").value||"";
  if(!email||!password){acctMsg("メールとパスワードを入れてね");return null;}
@@ -1222,7 +1260,9 @@ document.addEventListener("pointerdown",()=>playBgm(),{passive:true});
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){bgmHome.pause();bgmBattle.pause();}else playBgm();});
 /* ============ 初期化 ============ */
-load();renderChapters();renderTop();bgmBtnSync();
+load();renderChapters();renderTop();renderShop();bgmBtnSync();
+try{if(/[?&]paid=/.test(location.search)){toast("購入ありがとう！チケット付与を確認中だよ");
+ history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}
 if(!initSupabase())window.addEventListener("load",()=>initSupabase());
 window.addEventListener("beforeunload",()=>{if(P)writeLocal();});
 </script>
