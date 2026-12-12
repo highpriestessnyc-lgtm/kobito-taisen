@@ -112,6 +112,7 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
   <button class="navbtn" onclick="show('gacha')">ガチャ</button>
   <button class="navbtn" onclick="show('zukan')">編成・図鑑</button>
   <button class="navbtn" onclick="show('versus')">対戦</button>
+  <button class="navbtn" id="bgmBtn" onclick="toggleBgm()">♪ ON</button>
  </div>
 
  <section id="scr-home" class="screen on">
@@ -260,7 +261,8 @@ function deckStats(){return P.deck.filter(id=>P.owned[id]).map(id=>statsOf(id));
 let toastTimer=null;
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2600);}
-function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+function show(name){setBgm(name==="battle"?"battle":"home");
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
  document.getElementById("scr-"+name).classList.add("on");
  if(name==="home")renderChapters(); if(name==="zukan")renderZukan(); if(name==="versus")renderVersus();
  if(name==="legend")renderLegend(); renderTop();}
@@ -717,8 +719,30 @@ function sendSnapshot(force){if(!netConn||!netConn.open||!B)return;
   moneyB:Math.floor(B.moneyB),walletB:B.walletB,cdsB:B.cdsB,
   texts:B.texts,effects:B.effects.map(e=>({arrow:e.arrow,x:e.x,x1:e.x1,x2:e.x2,r:e.r,life:e.life,maxLife:e.maxLife})),result:B.result};
  try{netConn.send({type:"snapshot",snap});}catch(e){}}
+/* ============ BGM ============ */
+const bgmHome=new Audio("bgm-home.mp3"),bgmBattle=new Audio("bgm-battle.mp3");
+[bgmHome,bgmBattle].forEach(a=>{a.loop=true;a.volume=0.45;a.preload="auto";});
+let bgmMode="home",bgmOn=true;
+try{bgmOn=localStorage.getItem("kobito-bgm")!=="off";}catch(e){}
+function bgmBtnSync(){const b=document.getElementById("bgmBtn");
+ if(b)b.textContent=bgmOn?"♪ ON":"♪ OFF";}
+function playBgm(){if(!bgmOn)return;
+ const cur=bgmMode==="battle"?bgmBattle:bgmHome;
+ const other=bgmMode==="battle"?bgmHome:bgmBattle;
+ other.pause();
+ cur.play().catch(()=>{});}
+function setBgm(mode){if(bgmMode!==mode){bgmMode=mode;
+  const cur=mode==="battle"?bgmBattle:bgmHome;cur.currentTime=0;}
+ playBgm();}
+function toggleBgm(){bgmOn=!bgmOn;
+ try{localStorage.setItem("kobito-bgm",bgmOn?"on":"off");}catch(e){}
+ bgmBtnSync();
+ if(bgmOn)playBgm();else{bgmHome.pause();bgmBattle.pause();}}
+document.addEventListener("pointerdown",()=>playBgm(),{passive:true});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){bgmHome.pause();bgmBattle.pause();}else playBgm();});
 /* ============ 初期化 ============ */
-load();renderChapters();renderTop();
+load();renderChapters();renderTop();bgmBtnSync();
 window.addEventListener("beforeunload",()=>{if(P)save();});
 </script>
 </body>
