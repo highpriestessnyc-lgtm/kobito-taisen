@@ -12,12 +12,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2b1608;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;color:#331b05}
 button{font-family:inherit;cursor:pointer}
 #app{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#ffb347,#ff7b2f 55%,#d94f04)}
-#topbar{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:8px;padding:5px 10px;background:linear-gradient(#8a4b16,#5d2d08);color:#fff;border-bottom:4px solid #331b05;z-index:5}
-.logo{font-size:25px;font-weight:800;text-shadow:2px 2px 0 #000;white-space:nowrap}
-.pill{background:#2b1608;border:2px solid #ffcf6e;border-radius:999px;padding:3px 12px;font-weight:800;white-space:nowrap}
-.pill b{color:#ffe45e;font-size:20px}
+#topbar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:5px;padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative;z-index:20;touch-action:manipulation;background:linear-gradient(#8a4b16,#5d2d08);color:#fff;border-bottom:4px solid #331b05;z-index:5}
+.logo{font-size:20px;flex:0 0 auto;font-weight:800;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.pill{flex:0 0 auto;font-size:13px;background:#2b1608;border:2px solid #ffcf6e;border-radius:999px;padding:2px 8px;font-weight:800;white-space:nowrap}
+.pill b{color:#ffe45e;font-size:15px}
 #topbar .sp{flex:1}
-.navbtn{background:linear-gradient(#ffe45e,#ff9d00);border:3px solid #331b05;border-radius:14px;padding:6px 14px;font-weight:800;font-size:16px;box-shadow:0 3px 0 #331b05}
+.navbtn{flex:0 0 auto;touch-action:manipulation;background:linear-gradient(#ffe45e,#ff9d00);border:3px solid #331b05;border-radius:12px;padding:5px 9px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #331b05}
 .navbtn:active{transform:translateY(2px);box-shadow:none}
 .screen{flex:1;min-height:0;display:none;position:relative;overflow:hidden}
 .screen.on{display:block}
@@ -92,7 +92,7 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 #resultBox .panel{text-align:center;min-width:340px}
 #resultBox h2{font-size:46px;margin:4px}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#331b05;color:#ffe45e;border:3px solid #ffe45e;border-radius:999px;padding:9px 26px;font-weight:800;font-size:18px;z-index:50;display:none;max-width:92vw;text-align:center}
-#rotate{position:fixed;inset:0;background:rgba(43,22,8,.94);color:#ffe45e;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;padding:30px}
+#rotate{pointer-events:none;position:fixed;inset:0;background:rgba(43,22,8,.94);color:#ffe45e;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;padding:30px}
 @media (orientation:portrait) and (max-width:900px){
  #rotate{display:none}
  #app{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;
@@ -105,10 +105,10 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 <div id="app">
  <div id="topbar">
   <div class="logo">戦国大戦</div>
-  <div class="pill">経験値 XP <b id="uiXp">0</b></div>
+  <div class="pill">XP <b id="uiXp">0</b></div>
   <div class="pill">🪙 <b id="uiCoins">0</b></div>
   <div class="pill">🎟 <b id="uiTickets">0</b></div>
-  <div class="pill">限界突破の実 <b id="uiSuper">0</b></div>
+  <div class="pill">実 <b id="uiSuper">0</b></div>
   <div class="sp"></div>
   <button class="navbtn" onclick="show('home')">冒険</button>
   <button class="navbtn" onclick="show('legend')">レジェンド</button>
