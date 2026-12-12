@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#2b1608;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;color:#331b05}
@@ -93,9 +94,18 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 #resultBox.on{display:flex}
 #resultBox .panel{text-align:center;min-width:340px}
 #resultBox h2{font-size:46px;margin:4px}
+#accountBox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:60}
+#accountBox.on{display:flex}
+#accountBox .panel{text-align:center;width:min(480px,92%);max-height:94%;overflow:auto}
+#accountBox h2{font-size:32px;margin:2px 0 8px}
+.acctInput{display:block;width:100%;font-size:19px;font-weight:700;padding:12px;margin:8px 0;border:4px solid #331b05;border-radius:14px;font-family:inherit}
+.acctBtn{padding:12px 26px;font-size:21px}
+.acctNote{font-weight:700;line-height:1.55;margin:6px 0}
+#acctMsg{font-weight:800;color:#b71c1c;min-height:26px;margin:6px 0}
+#syncStatus{font-weight:800;color:#2e7d32}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#331b05;color:#ffe45e;border:3px solid #ffe45e;border-radius:999px;padding:9px 26px;font-weight:800;font-size:18px;z-index:50;display:none;max-width:92vw;text-align:center}
 #rotate{pointer-events:none;position:fixed;inset:0;background:rgba(43,22,8,.94);color:#ffe45e;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;padding:30px}
-@media (orientation:portrait) and (max-width:900px){
+@media (orientation:portrait) and (max-width:900px) and (pointer:coarse){
  #rotate{display:none}
  #app{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;
   transform:rotate(90deg);transform-origin:top left}}
@@ -115,14 +125,15 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
   <button class="navbtn" onclick="show('home')">冒険</button>
   <button class="navbtn" onclick="show('legend')">レジェンド</button>
   <button class="navbtn" onclick="show('gacha')">ガチャ</button>
-  <button class="navbtn" onclick="show('zukan')">編成・武将図鑑</button>
+  <button class="navbtn" onclick="show('zukan')">編成</button>
   <button class="navbtn" onclick="show('versus')">対戦</button>
+  <button class="navbtn" id="acctBtn" onclick="openAccount()">👤アカウント</button>
   <button class="navbtn" id="bgmBtn" onclick="toggleBgm()">♪ ON</button>
  </div>
 
  <section id="scr-home" class="screen on">
   <div style="padding:12px 16px 0"><h2 class="title" style="display:inline">国をえらぼう！天下統一を目指せ！</h2>
-  <span class="note">　データはこのスマホの中に保存されるよ（友達のスマホとは別々）</span></div>
+  <span class="note">　データはこのスマホに保存。👤アカウント登録でクラウド保存もできるよ</span></div>
   <div id="chapterRow"></div>
  </section>
 
@@ -196,10 +207,16 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
    <button class="bigbtn" onclick="closeResult()">もどる</button>
   </div></div>
  </section>
+ <div id="accountBox"><div class="panel">
+  <h2>👤 アカウント</h2>
+  <div id="accountBody"></div>
+ </div></div>
 </div>
 <div id="toast"></div>
 <script>
 "use strict";
+/* ===== Supabase設定（親がプロジェクト作成後にここを差し替える） ===== */
+const SUPABASE_URL="__SUPABASE_URL__", SUPABASE_ANON_KEY="__SUPABASE_ANON_KEY__";
 /* ============ データ ============ */
 const ATTRS={炎:"#e64a19",水:"#1e88e5",雷:"#f9a825",森:"#43a047",光:"#fb8c00",闇:"#5e35b1"};
 const BEATS={炎:"森",森:"雷",雷:"水",水:"炎"};
@@ -257,10 +274,12 @@ const LEGEND=[
 const SAVE_KEY="sengoku-taisen-online-v1";
 let P=null;
 function defaultPlayer(){const owned={};STARTERS.forEach(id=>owned[id]={lv:1,cap:30});
- return{coins:400,tickets:5,xp:600,superItems:0,owned,cleared:{},deck:STARTERS.slice(),vsWins:0,cpuWins:0,gachaCount:0};}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(P));}catch(e){} renderTop();}
+ return{coins:400,tickets:5,xp:600,superItems:0,owned,cleared:{},deck:STARTERS.slice(),vsWins:0,cpuWins:0,gachaCount:0,_updatedAt:0};}
+function writeLocal(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(P));}catch(e){}}
+function save(){if(P)P._updatedAt=Date.now(); writeLocal(); renderTop(); scheduleCloudSave();}
 function load(){try{const s=localStorage.getItem(SAVE_KEY);P=s?Object.assign(defaultPlayer(),JSON.parse(s)):defaultPlayer();}
- catch(e){P=defaultPlayer();} if(!P.deck||!P.deck.length)P.deck=STARTERS.slice(); renderTop();}
+ catch(e){P=defaultPlayer();} if(!P.deck||!P.deck.length)P.deck=STARTERS.slice();
+ if(typeof P._updatedAt!=="number")P._updatedAt=0; renderTop();}
 function charById(id){return CHARS.find(c=>c.id===id);}
 function statsOf(id){const c=charById(id),o=P.owned[id]||{lv:1,cap:30};return unitStats(c,o.lv);}
 function unitStats(c,lv){const m=1+(lv-1)*0.12;return{id:c.id,name:c.name,role:c.role,attr:c.attr,rarity:c.rarity,cost:c.cost,lv,
@@ -280,6 +299,105 @@ function renderTop(){if(!P)return;
  uiXp.textContent=P.xp;uiCoins.textContent=P.coins;uiTickets.textContent=P.tickets;uiSuper.textContent=P.superItems;}
 const uiXp=document.getElementById("uiXp"),uiCoins=document.getElementById("uiCoins"),
  uiTickets=document.getElementById("uiTickets"),uiSuper=document.getElementById("uiSuper");
+/* ============ アカウント＆クラウド保存（Supabase） ============ */
+let sb=null,cloudUser=null,syncState="ゲスト（このスマホに保存中）",cloudTimer=null,applyingCloud=false,syncedUserId=null;
+function supabaseReady(){return SUPABASE_URL.indexOf("__")!==0&&SUPABASE_ANON_KEY.indexOf("__")!==0
+ &&typeof window!=="undefined"&&window.supabase&&window.supabase.createClient;}
+function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setSyncState(t){syncState=t;const el=document.getElementById("syncStatus");if(el)el.textContent=t;
+ const b=document.getElementById("acctBtn");if(b)b.textContent=cloudUser?"👤✓":"👤アカウント";}
+function openAccount(){renderAccount();document.getElementById("accountBox").classList.add("on");}
+function closeAccount(){document.getElementById("accountBox").classList.remove("on");}
+function acctMsg(t){const el=document.getElementById("acctMsg");if(el)el.textContent=t;}
+function renderAccount(){const body=document.getElementById("accountBody");if(!body)return;
+ if(!supabaseReady()){body.innerHTML=`<p class="acctNote">クラウド保存は準備中だよ。<br>今はこのスマホの中に保存されてるよ。</p>
+  <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>`;return;}
+ if(cloudUser){body.innerHTML=`<p class="acctNote">ログイン中：<b>${escHtml(cloudUser.email||"")}</b></p>
+  <p class="acctNote">☁️ クラウド保存中<br><span id="syncStatus">${escHtml(syncState)}</span></p>
+  <p class="acctNote">スマホを替えても、同じメールでログインすれば続きから遊べるよ。</p>
+  <button class="bigbtn acctBtn" onclick="acctSignOut()">ログアウト</button>
+  <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>
+  <p id="acctMsg"></p>`;return;}
+ body.innerHTML=`<p class="acctNote">登録すると、育成データがクラウドに保存されて<br>スマホを替えても続きから遊べるよ。</p>
+  <p class="acctNote">登録しなくても遊べるよ。その場合はこのスマホの中だけに保存されるよ。</p>
+  <input class="acctInput" id="acctEmail" type="email" placeholder="メールアドレス" autocomplete="email">
+  <input class="acctInput" id="acctPass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password">
+  <button class="bigbtn acctBtn" onclick="acctSignIn()">ログイン</button>
+  <button class="bigbtn acctBtn" onclick="acctSignUp()">新規登録</button>
+  <p id="acctMsg"></p>
+  <button class="bigbtn acctBtn" onclick="closeAccount()">とじる</button>`;}
+function acctCreds(){const email=(document.getElementById("acctEmail").value||"").trim();
+ const password=document.getElementById("acctPass").value||"";
+ if(!email||!password){acctMsg("メールとパスワードを入れてね");return null;}
+ if(password.length<6){acctMsg("パスワードは6文字以上にしてね");return null;}
+ return{email,password};}
+function acctErr(e){const m=(e&&e.message)||"";
+ if(/Invalid login credentials/i.test(m))return "メールかパスワードが違うみたい";
+ if(/already registered|already exists/i.test(m))return "そのメールは登録済みだよ。ログインしてね";
+ if(/at least 6/i.test(m))return "パスワードは6文字以上にしてね";
+ if(/valid email/i.test(m))return "メールアドレスを確認してね";
+ return "うまくいかなかった…少し待って試してね";}
+async function acctSignUp(){if(!sb)return;const c=acctCreds();if(!c)return;acctMsg("登録中…");
+ try{const{data,error}=await sb.auth.signUp(c);
+  if(error){acctMsg(acctErr(error));return;}
+  if(data&&data.user&&!data.session){acctMsg("確認メールを送ったので、リンクを押してからログインしてね");return;}
+  toast("登録できたよ！クラウド保存が始まるよ");closeAccount();
+ }catch(e){acctMsg(acctErr(e));}}
+async function acctSignIn(){if(!sb)return;const c=acctCreds();if(!c)return;acctMsg("ログイン中…");
+ try{const{error}=await sb.auth.signInWithPassword(c);
+  if(error){acctMsg(acctErr(error));return;}
+  toast("ログインしたよ！");closeAccount();
+ }catch(e){acctMsg(acctErr(e));}}
+async function acctSignOut(){if(!sb)return;
+ try{await sb.auth.signOut();}catch(e){}
+ cloudUser=null;syncedUserId=null;setSyncState("ゲスト（このスマホに保存中）");
+ renderAccount();toast("ログアウトしたよ。このスマホのデータでそのまま遊べるよ");}
+function scheduleCloudSave(){if(!sb||!cloudUser||applyingCloud)return;
+ setSyncState("保存中…");clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(()=>{upsertCloud();},2000);}
+async function upsertCloud(){if(!sb||!cloudUser||!P)return;
+ setSyncState("保存中…");
+ try{const{error}=await sb.from("saves").upsert({user_id:cloudUser.id,data:P,
+   updated_at:new Date(P._updatedAt||Date.now()).toISOString()});
+  if(error)throw error;
+  setSyncState("保存済み ☁️ "+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}));
+ }catch(e){setSyncState("オフライン（つながったら保存するよ）");}}
+async function syncCloud(user){if(!sb||!user)return;
+ setSyncState("クラウドと合わせ中…");
+ try{const{data:row,error}=await sb.from("saves").select("data,updated_at")
+   .eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  const cloudTime=row?Math.max(Date.parse(row.updated_at)||0,(row.data&&row.data._updatedAt)||0):0;
+  const localTime=(P&&P._updatedAt)||0;
+  if(row&&row.data&&cloudTime>localTime){
+   applyingCloud=true;
+   P=Object.assign(defaultPlayer(),row.data);
+   if(!P.deck||!P.deck.length)P.deck=STARTERS.slice();
+   if(typeof P._updatedAt!=="number"||P._updatedAt<cloudTime)P._updatedAt=cloudTime;
+   writeLocal();applyingCloud=false;
+   renderTop();renderChapters();
+   if(document.getElementById("scr-zukan").classList.contains("on"))renderZukan();
+   if(document.getElementById("scr-versus").classList.contains("on"))renderVersus();
+   setSyncState("保存済み ☁️");
+   toast("クラウドのデータを読み込んだよ！");
+  }else{
+   await upsertCloud();
+  }
+ }catch(e){applyingCloud=false;setSyncState("オフライン（このスマホに保存中）");}}
+function handleAuthUser(user){const prevId=cloudUser&&cloudUser.id;
+ cloudUser=user||null;
+ if(!cloudUser){syncedUserId=null;setSyncState("ゲスト（このスマホに保存中）");renderAccount();return;}
+ setSyncState(syncState);renderAccount();
+ if(syncedUserId!==cloudUser.id){syncedUserId=cloudUser.id;syncCloud(cloudUser);}}
+function initSupabase(){if(sb)return true;
+ if(!supabaseReady())return false;
+ try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){sb=null;return false;}
+ sb.auth.onAuthStateChange((event,session)=>{handleAuthUser(session?session.user:null);});
+ sb.auth.getSession().then(({data})=>{handleAuthUser(data&&data.session?data.session.user:null);})
+  .catch(()=>{});
+ return true;}
+window.addEventListener("online",()=>{if(cloudUser)upsertCloud();});
+window.addEventListener("offline",()=>{if(cloudUser)setSyncState("オフライン（つながったら保存するよ）");});
 function attrTag(a){return `<span class="attr" style="background:${ATTRS[a]}">${a}属性</span>`;}
 function stars(n){return `<span class="stars">${"★".repeat(n)}${"☆".repeat(5-n)}</span>`;}
 /* ============ 編・ステージ選択 ============ */
@@ -1105,7 +1223,8 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden){bgmHome.pause();bgmBattle.pause();}else playBgm();});
 /* ============ 初期化 ============ */
 load();renderChapters();renderTop();bgmBtnSync();
-window.addEventListener("beforeunload",()=>{if(P)save();});
+if(!initSupabase())window.addEventListener("load",()=>initSupabase());
+window.addEventListener("beforeunload",()=>{if(P)writeLocal();});
 </script>
 </body>
 </html>
