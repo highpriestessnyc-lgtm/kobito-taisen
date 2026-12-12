@@ -240,7 +240,9 @@ const CHAPTERS=[
 {name:"近畿編",icon:"🏰",places:["岐阜城","安土城","二条城","大坂城"],foes:["織田軍鉄砲隊","京の守備隊","大坂の浪人衆"],boss:"織田信長",kind:"ashigaru",sky:"#ffe3b3",ground:"#8fae6b"},
 {name:"中部編",icon:"🗻",places:["駿府城","躑躅ヶ崎館","上田城","松本城"],foes:["武田騎馬隊","真田の忍び","甲斐の槍隊"],boss:"武田信玄",kind:"ashigaru",sky:"#cfe8ff",ground:"#7d9b5a"},
 {name:"関東編",icon:"🌊",places:["川越城","水戸城","小田原城","江戸城"],foes:["北条軍足軽","関東の弓隊","江戸の旗本衆"],boss:"徳川家康",kind:"ashigaru",sky:"#b3e0ff",ground:"#6f9e57"},
-{name:"東北編",icon:"❄️",places:["盛岡城","会津若松城","米沢城","仙台城"],foes:["奥州の騎馬隊","雪国の槍隊","伊達軍鉄砲隊"],boss:"伊達政宗",kind:"ashigaru",sky:"#d9ecff",ground:"#9db98a"}
+{name:"東北編",icon:"❄️",places:["盛岡城","会津若松城","米沢城","仙台城"],foes:["奥州の騎馬隊","雪国の槍隊","伊達軍鉄砲隊"],boss:"伊達政宗",kind:"ashigaru",sky:"#d9ecff",ground:"#9db98a"},
+{name:"未来編",icon:"🤖",places:["ネオ江戸城","ロボット工場","空中要塞","未来大坂城"],foes:["ロボ足軽","レーザー鉄砲隊","キャタピラ槍隊"],boss:"ロボ信長",kind:"robot",sky:"#8fd0f2",ground:"#5f7183"},
+{name:"宇宙編",icon:"🚀",places:["月面基地","火星城","土星リング要塞","銀河大坂城"],foes:["宇宙足軽","UFO鉄砲隊","火星の槍隊"],boss:"宇宙政宗",kind:"alien",sky:"#141b3d",ground:"#4a4668"}
 ];
 const LEGEND=[
 {name:"桶狭間の戦い",desc:"レジェンドストーリー第1話。今川の大軍が押し寄せる。敵は強いが、勝てば限界突破の実がもらえるぞ。属性の相性を考えて編成するのじゃ。",attr:"水"},
@@ -555,11 +557,18 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  if(cv.width!==w*devicePixelRatio){cv.width=w*devicePixelRatio;cv.height=h*devicePixelRatio;}
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
  const ch=B.chapter,groundY=h-118;
- const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,ch.sky);sky.addColorStop(1,"#fff8e1");
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,ch.sky);
+ sky.addColorStop(1,ch.kind==="alien"?"#3a2a5e":ch.kind==="robot"?"#d6f2ff":"#fff8e1");
  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
- ctx.fillStyle="rgba(255,255,255,.75)";
- for(let i=0;i<6;i++){const cx=(i*211+60)%w,cy=36+(i%3)*26;
-  ctx.beginPath();ctx.ellipse(cx,cy,44,15,0,0,7);ctx.ellipse(cx+30,cy+4,32,12,0,0,7);ctx.fill();}
+ if(ch.kind==="alien"){ctx.fillStyle="#fff";
+  for(let i=0;i<70;i++){const sx2=(i*137+40)%w,sy2=(i*89+16)%Math.max(60,groundY-70);
+   ctx.globalAlpha=0.35+(i%5)*0.14;ctx.beginPath();ctx.arc(sx2,sy2,i%7===0?2.4:1.3,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#f5eeda";ctx.beginPath();ctx.arc(w-90,64,30,0,7);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.12)";ctx.beginPath();ctx.arc(w-102,54,7,0,7);ctx.arc(w-78,76,5,0,7);ctx.fill();}
+ else{ctx.fillStyle="rgba(255,255,255,.75)";
+  for(let i=0;i<6;i++){const cx=(i*211+60)%w,cy=36+(i%3)*26;
+   ctx.beginPath();ctx.ellipse(cx,cy,44,15,0,0,7);ctx.ellipse(cx+30,cy+4,32,12,0,0,7);ctx.fill();}}
  ctx.fillStyle=ch.ground;ctx.fillRect(0,groundY,w,h-groundY);
  ctx.fillStyle="rgba(0,0,0,.14)";ctx.fillRect(0,groundY,w,6);
  const sx=x=>{const vx=B.mirror?WORLD_W-x:x;return vx/WORLD_W*w;};
@@ -690,29 +699,67 @@ function drawUnit(u,x,gy){const s=u.size,r=21*s,dir=(B.mirror?u.side===1:u.side=
   ctx.ellipse(x+d*r*0.85,bodyY-r*0.28,r*0.34,r*0.5,d*0.3,0,7);ctx.fill();ctx.stroke();});
  /* 大きな顔 */
  const faceY=bodyY-r*1.18,fr=r*0.92;
- ctx.fillStyle=u.hitFlash>0?"#ffffff":"#ffd9b3";ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
+ const isRobot=u.kind==="robot",isAlien=u.kind==="alien";
+ ctx.fillStyle=u.hitFlash>0?"#ffffff":isRobot?"#b8c6cf":isAlien?"#93e08d":"#ffd9b3";
+ ctx.strokeStyle="#331b05";ctx.lineWidth=2.5;
  ctx.beginPath();ctx.arc(x,faceY,fr,0,7);ctx.fill();ctx.stroke();
- ctx.strokeStyle="#331b05";ctx.lineCap="round";ctx.lineWidth=Math.max(2,r*0.13);
- ctx.beginPath();
- ctx.moveTo(x+dir*fr*0.08,faceY-fr*0.34);ctx.lineTo(x+dir*fr*0.52,faceY-fr*0.18);
- ctx.moveTo(x-dir*fr*0.52,faceY-fr*0.18);ctx.lineTo(x-dir*fr*0.08,faceY-fr*0.34);ctx.stroke();
- ctx.fillStyle="#331b05";
- ctx.beginPath();ctx.arc(x+dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
- ctx.beginPath();ctx.arc(x-dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
- ctx.lineWidth=Math.max(2,r*0.11);ctx.beginPath();
- ctx.moveTo(x-dir*fr*0.24,faceY+fr*0.48);ctx.lineTo(x+dir*fr*0.24,faceY+fr*0.48);ctx.stroke();
- if((u.rarity||0)>=4||u.isBoss){ctx.lineWidth=r*0.16;ctx.beginPath();
-  ctx.moveTo(x-fr*0.42,faceY+fr*0.3);ctx.quadraticCurveTo(x,faceY+fr*0.52,x+fr*0.42,faceY+fr*0.3);ctx.stroke();}
- ctx.fillStyle="rgba(255,110,140,.5)";
- ctx.beginPath();ctx.arc(x-dir*fr*0.62,faceY+fr*0.3,fr*0.16,0,7);ctx.fill();
- /* 兜：しころ＋鉢＋前立て */
- ctx.fillStyle=u.hitFlash>0?"#fff":"#263238";ctx.strokeStyle="#10151a";ctx.lineWidth=2;
- [-1,1].forEach(function(d){ctx.beginPath();
-  ctx.ellipse(x+d*fr*0.92,faceY+fr*0.28,fr*0.3,fr*0.62,d*0.25,0,7);ctx.fill();ctx.stroke();});
- ctx.beginPath();ctx.arc(x,faceY-fr*0.18,fr*1.02,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="rgba(255,215,0,.75)";ctx.lineWidth=2;ctx.beginPath();
- ctx.arc(x,faceY-fr*0.18,fr*0.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
- drawCrest(u.crest||"horns",x,faceY-fr*1.42,fr*0.52,u.hitFlash>0?"#fff":"#ffd600");
+ if(isRobot){ctx.strokeStyle="rgba(38,50,56,.55)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,faceY,fr*0.78,0,7);ctx.stroke();
+  ctx.fillStyle="#ff1744";ctx.beginPath();ctx.arc(x-dir*fr*0.78,faceY+fr*0.42,fr*0.11,0,7);ctx.fill();}
+ if(isAlien){ctx.fillStyle="#10151a";
+  [-1,1].forEach(function(d){ctx.beginPath();
+   ctx.ellipse(x+d*fr*0.36,faceY-fr*0.08,fr*0.2,fr*0.34,d*0.35,0,7);ctx.fill();
+   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x+d*fr*0.3,faceY-fr*0.24,fr*0.06,0,7);ctx.fill();
+   ctx.fillStyle="#10151a";});
+  ctx.strokeStyle="#1b5e20";ctx.lineWidth=Math.max(2,r*0.1);ctx.beginPath();
+  ctx.arc(x,faceY+fr*0.5,fr*0.14,0,7);ctx.stroke();}
+ else{
+  ctx.strokeStyle="#331b05";ctx.lineCap="round";ctx.lineWidth=Math.max(2,r*0.13);
+  ctx.beginPath();
+  ctx.moveTo(x+dir*fr*0.08,faceY-fr*0.34);ctx.lineTo(x+dir*fr*0.52,faceY-fr*0.18);
+  ctx.moveTo(x-dir*fr*0.52,faceY-fr*0.18);ctx.lineTo(x-dir*fr*0.08,faceY-fr*0.34);ctx.stroke();
+  if(isRobot){ctx.fillStyle="#18ffff";ctx.shadowColor="#18ffff";ctx.shadowBlur=fr*0.5;
+   ctx.beginPath();ctx.arc(x+dir*fr*0.32,faceY-fr*0.02,fr*0.14,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(x-dir*fr*0.32,faceY-fr*0.02,fr*0.14,0,7);ctx.fill();
+   ctx.shadowBlur=0;
+   ctx.strokeStyle="#37474f";ctx.lineWidth=Math.max(2,r*0.09);
+   ctx.strokeRect(x-fr*0.34,faceY+fr*0.34,fr*0.68,fr*0.3);
+   ctx.beginPath();for(let i=1;i<4;i++){ctx.moveTo(x-fr*0.34+i*fr*0.17,faceY+fr*0.34);
+    ctx.lineTo(x-fr*0.34+i*fr*0.17,faceY+fr*0.64);}ctx.stroke();}
+  else{ctx.fillStyle="#331b05";
+   ctx.beginPath();ctx.arc(x+dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(x-dir*fr*0.32,faceY-fr*0.02,fr*0.1,0,7);ctx.fill();
+   ctx.lineWidth=Math.max(2,r*0.11);ctx.beginPath();
+   ctx.moveTo(x-dir*fr*0.24,faceY+fr*0.48);ctx.lineTo(x+dir*fr*0.24,faceY+fr*0.48);ctx.stroke();
+   if((u.rarity||0)>=4||u.isBoss){ctx.lineWidth=r*0.16;ctx.beginPath();
+    ctx.moveTo(x-fr*0.42,faceY+fr*0.3);ctx.quadraticCurveTo(x,faceY+fr*0.52,x+fr*0.42,faceY+fr*0.3);ctx.stroke();}
+   ctx.fillStyle="rgba(255,110,140,.5)";
+   ctx.beginPath();ctx.arc(x-dir*fr*0.62,faceY+fr*0.3,fr*0.16,0,7);ctx.fill();}}
+ /* 兜：しころ＋鉢＋前立て（宇宙人は触角、ロボはアンテナ＋金属兜） */
+ if(u.kind==="alien"){
+  ctx.strokeStyle="#1b5e20";ctx.lineWidth=Math.max(2.5,r*0.13);ctx.lineCap="round";
+  [-1,1].forEach(function(d){ctx.beginPath();
+   ctx.moveTo(x+d*fr*0.4,faceY-fr*0.85);
+   ctx.quadraticCurveTo(x+d*fr*0.75,faceY-fr*1.5,x+d*fr*0.55,faceY-fr*1.85);ctx.stroke();
+   ctx.fillStyle=u.hitFlash>0?"#fff":"#ffea00";ctx.beginPath();
+   ctx.arc(x+d*fr*0.55,faceY-fr*1.92,fr*0.17,0,7);ctx.fill();
+   ctx.strokeStyle="#331b05";ctx.lineWidth=1.5;ctx.stroke();
+   ctx.strokeStyle="#1b5e20";ctx.lineWidth=Math.max(2.5,r*0.13);});
+  if(u.isBoss)drawCrest("crescent",x,faceY-fr*1.55,fr*0.5,u.hitFlash>0?"#fff":"#ffd600");}
+ else{
+  if(u.kind==="robot"){ctx.strokeStyle="#37474f";ctx.lineWidth=Math.max(2.5,r*0.12);
+   ctx.beginPath();ctx.moveTo(x-dir*fr*0.55,faceY-fr*0.95);
+   ctx.lineTo(x-dir*fr*0.85,faceY-fr*1.75);ctx.stroke();
+   ctx.fillStyle=u.hitFlash>0?"#fff":"#ff1744";ctx.beginPath();
+   ctx.arc(x-dir*fr*0.87,faceY-fr*1.84,fr*0.15,0,7);ctx.fill();}
+  ctx.fillStyle=u.hitFlash>0?"#fff":u.kind==="robot"?"#546e7a":"#263238";
+  ctx.strokeStyle="#10151a";ctx.lineWidth=2;
+  [-1,1].forEach(function(d){ctx.beginPath();
+   ctx.ellipse(x+d*fr*0.92,faceY+fr*0.28,fr*0.3,fr*0.62,d*0.25,0,7);ctx.fill();ctx.stroke();});
+  ctx.beginPath();ctx.arc(x,faceY-fr*0.18,fr*1.02,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle="rgba(255,215,0,.75)";ctx.lineWidth=2;ctx.beginPath();
+  ctx.arc(x,faceY-fr*0.18,fr*0.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  drawCrest(u.crest||"horns",x,faceY-fr*1.42,fr*0.52,u.hitFlash>0?"#fff":"#ffd600");}
  /* 役割の武器 */
  if(u.role==="tank"){ctx.fillStyle="#6d4c2f";ctx.strokeStyle="#331b05";ctx.lineWidth=3;
   const sx2=x+dir*r*1.12;
