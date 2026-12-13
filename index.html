@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2b1608;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;color:#331b05}
 button{font-family:inherit;cursor:pointer}
 #app{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#ffb347,#ff7b2f 55%,#d94f04)}
-#topbar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:5px;padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative;z-index:20;touch-action:manipulation;background:linear-gradient(#8a4b16,#5d2d08);color:#fff;border-bottom:4px solid #331b05;z-index:5}
+#topbar{min-height:50px;flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 8px;position:relative;z-index:20;touch-action:manipulation;background:linear-gradient(#8a4b16,#5d2d08);color:#fff;border-bottom:4px solid #331b05;z-index:5}
 .logo{font-size:20px;flex:0 0 auto;font-weight:800;text-shadow:2px 2px 0 #000;white-space:nowrap}
 .pill{flex:0 0 auto;font-size:13px;background:#2b1608;border:2px solid #ffcf6e;border-radius:999px;padding:2px 8px;font-weight:800;white-space:nowrap}
 .pill b{color:#ffe45e;font-size:15px}
