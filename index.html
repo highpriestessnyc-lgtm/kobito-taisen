@@ -80,6 +80,9 @@ input.code{font-size:34px;font-weight:800;text-align:center;letter-spacing:6px;t
 #cv{position:absolute;inset:0;width:100%;height:100%}
 #battleHud{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:4;pointer-events:none}
 #battleHud .pill{pointer-events:auto}
+#battleHud .navbtn{pointer-events:auto}
+#autoBtn{padding:9px 16px;font-size:17px}
+#autoBtn.on{background:linear-gradient(#69f0ae,#00c853);color:#063d1e;border-color:#063d1e}
 #cards{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;z-index:4;align-items:flex-end}
 .dcard{flex:1;max-width:150px;background:rgba(255,248,225,.96);border:3px solid #331b05;border-radius:14px;padding:5px 4px 4px;text-align:center;font-weight:800;position:relative;overflow:hidden}
 .dcard .face{font-size:34px;line-height:1.1}
@@ -223,6 +226,7 @@ details.legalNote summary{cursor:pointer;text-decoration:underline}
    <div class="pill">兵糧 <b id="bMoney">0</b>/<span id="bMoneyMax">0</span></div>
    <div class="pill" id="bTitle">バトル</div>
    <div class="sp" style="flex:1"></div>
+   <button class="navbtn" id="autoBtn" onclick="toggleAuto()" aria-pressed="false">🤖オート OFF</button>
    <button class="navbtn" id="speedBtn" onclick="toggleSpeed()">倍速</button>
    <button class="navbtn" onclick="quitBattle()">やめる</button>
   </div>
@@ -538,6 +542,8 @@ function renderVersus(){document.getElementById("vsRecord").textContent=
 /* ============ バトル ============ */
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let B=null,rafId=null,lastT=0,speedMul=1;
+let autoMode=false,autoTimer=0;
+try{autoMode=localStorage.getItem("sengoku-auto")==="on";}catch(e){}
 const WORLD_W=2000; /* 戦場は2画面分。表示幅はその半分でカメラが追う */
 const VIEW_W=WORLD_W/2;
 function makeUnit(st,side){return{...st,side,x:side===0?70:WORLD_W-70,maxHp:st.hp,atkTimer:0.4,
@@ -551,7 +557,7 @@ function newBattle(cfg){return{mode:cfg.mode,title:cfg.title,deckA:cfg.deckA,dec
  mirror:!!cfg.mirror,snapshot:null,cam:0};}
 function moneyMax(w){return 300+w*220;}
 function walletCost(w){return 150+w*130;}
-function startBattle(cfg){B=newBattle(cfg);speedMul=1;document.getElementById("speedBtn").textContent="倍速";
+function startBattle(cfg){B=newBattle(cfg);speedMul=1;autoTimer=0;autoBtnSync();document.getElementById("speedBtn").textContent="倍速";
  document.getElementById("resultBox").classList.remove("on");
  document.getElementById("bTitle").textContent=cfg.title;show("battle");buildCards();
  cancelAnimationFrame(rafId);lastT=performance.now();rafId=requestAnimationFrame(loop);}
@@ -608,6 +614,67 @@ function upgradeWallet(){if(!B||B.result)return;
  if(B.wallet<8&&B.money>=walletCost(B.wallet)){B.money-=walletCost(B.wallet);B.wallet++;updateCards();}}
 function toggleSpeed(){speedMul=speedMul===1?2:1;
  document.getElementById("speedBtn").textContent=speedMul===2?"通常速度":"倍速";}
+/* ============ オートモード ============ */
+function autoBtnSync(){const b=document.getElementById("autoBtn");if(!b)return;
+ b.textContent=autoMode?"🤖オート ON":"🤖オート OFF";
+ b.classList.toggle("on",autoMode);b.setAttribute("aria-pressed",autoMode?"true":"false");}
+function toggleAuto(){autoMode=!autoMode;
+ try{localStorage.setItem("sengoku-auto",autoMode?"on":"off");}catch(e){}
+ autoBtnSync();autoTimer=0;
+ if(autoMode&&B&&!B.result)autoTick();
+ toast(autoMode?"🤖オートモード ON":"オートモード OFF");}
+function pickAutoDeploy(cands,allies,money,maxMoney){
+ const byRole=r=>cands.filter(c=>c.st.role===r);
+ const cheapest=list=>list.slice().sort((a,b)=>a.st.cost-b.st.cost)[0];
+ const hasTank=allies.some(u=>u.role==="tank");
+ const hasFront=allies.some(u=>["tank","giant","balance","atk","fast","crit","aoe"].includes(u.role));
+ const hasHealer=allies.some(u=>u.role==="heal");
+ const hurt=allies.some(u=>u.maxHp&&u.hp<u.maxHp*0.7);
+ const rangedAlive=allies.filter(u=>u.role==="bow"||u.role==="gun").length;
+ /* 1. まず前線（大盾）を確保 */
+ if(!hasTank&&byRole("tank").length)return cheapest(byRole("tank")).i;
+ /* 2. 傷ついた味方がいて前線がいる時は回復役 */
+ if(hurt&&hasFront&&!hasHealer&&byRole("heal").length)return cheapest(byRole("heal")).i;
+ /* 3. 前線がいる時は遠距離（鉄砲優先） */
+ if(hasFront&&rangedAlive<3){
+  if(byRole("gun").length)return byRole("gun").slice().sort((a,b)=>b.st.cost-a.st.cost)[0].i;
+  if(byRole("bow").length)return byRole("bow").slice().sort((a,b)=>b.st.cost-a.st.cost)[0].i;}
+ /* 4. 兵糧がたまっている時は巨大武将 */
+ if(byRole("giant").length&&money>=maxMoney*0.7)return cheapest(byRole("giant")).i;
+ /* 5. 味方が増えてきたら回復役も1人 */
+ if(!hasHealer&&allies.length>=3&&byRole("heal").length)return cheapest(byRole("heal")).i;
+ /* 6. それ以外は一番安い攻撃役（回復・巨大以外） */
+ const attackers=cands.filter(c=>c.st.role!=="heal"&&c.st.role!=="giant");
+ if(attackers.length)return cheapest(attackers).i;
+ /* 7. 兵糧があふれそうなら出せるものを出す */
+ if(cands.length&&money>=maxMoney*0.9)return cheapest(cands).i;
+ return -1;}
+function autoTick(){if(!autoMode||!B||B.result)return;
+ const guest=B.mode==="onlineGuest";
+ if(guest&&!B.snapshot)return;
+ const mySide=guest?1:0;
+ const units=(guest?B.snapshot.units:B.units).filter(u=>u.hp>0);
+ const allies=units.filter(u=>u.side===mySide);
+ const foes=units.filter(u=>u.side!==mySide);
+ const money=myMoney(),wallet=myWallet(),maxMoney=moneyMax(wallet);
+ const cds=guest?(B.snapshot.cdsB||{}):B.cds;
+ const spec=guest?B.snapshot.specCdB:B.specCd[0];
+ /* 必殺技：神風は敵が自城に迫った時、雷は敵が固まった時 */
+ if(foes.length&&spec){
+  const castleX=mySide===0?46:WORLD_W-46;
+  const foeFront=mySide===0?Math.min(...foes.map(u=>u.x)):Math.max(...foes.map(u=>u.x));
+  if(spec.wind<=0&&Math.abs(foeFront-castleX)<WORLD_W/3){useSpecial("wind");return;}
+  if(spec.thunder<=0&&foes.filter(u=>Math.abs(u.x-foeFront)<=130).length>=4){
+   useSpecial("thunder");return;}}
+ /* 出撃：手動タップと同じ deploy() 経路（ゲストはコマンド送信） */
+ const cands=B.deckA.map((st,i)=>({st,i}))
+  .filter(c=>money>=c.st.cost&&!(cds[c.st.id]>0));
+ const pick=pickAutoDeploy(cands,allies,money,maxMoney);
+ if(pick>=0){deploy(pick);return;}
+ /* 兵糧庫UP：兵糧が上限近くで、すぐ出せる／もうすぐ出せるカードがない時 */
+ if(wallet<8&&money>=maxMoney*0.85&&money>=walletCost(wallet)){
+  const soon=B.deckA.some(st=>!(cds[st.id]>0)&&st.cost-money<=80);
+  if(!soon)upgradeWallet();}}
 function quitBattle(){if(B&&B.mode.startsWith("online"))disconnectNet("対戦をやめたよ");
  B=null;cancelAnimationFrame(rafId);show("home");}
 function closeResult(){document.getElementById("resultBox").classList.remove("on");
@@ -679,6 +746,8 @@ function loop(now){if(!B)return;const dt=Math.min(0.05,(now-lastT)/1000)*speedMu
  if(B.mode==="onlineGuest"&&B.snapshot&&B.snapshot.effects)
   B.snapshot.effects.forEach(e=>e.life-=dt);
  if(B.mode!=="onlineGuest"&&!B.result)stepSim(dt);
+ if(autoMode&&!B.result){autoTimer-=dt;
+  if(autoTimer<=0){autoTimer=0.5;autoTick();}}
  draw();updateCards();
  if(B.mode==="onlineHost")sendSnapshotThrottled(now);
  rafId=requestAnimationFrame(loop);}
@@ -1292,7 +1361,7 @@ document.addEventListener("pointerdown",()=>playBgm(),{passive:true});
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){bgmHome.pause();bgmBattle.pause();}else playBgm();});
 /* ============ 初期化 ============ */
-load();renderChapters();renderTop();renderShop();bgmBtnSync();
+load();renderChapters();renderTop();renderShop();bgmBtnSync();autoBtnSync();
 try{if(/[?&]paid=/.test(location.search)){toast("購入ありがとう！チケット付与を確認中だよ");
  history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}
 if(!initSupabase())window.addEventListener("load",()=>initSupabase());
